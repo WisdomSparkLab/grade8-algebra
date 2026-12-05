@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#163a2b">
+    <title>初二代数智慧课堂 · Grade 8 Bilingual Algebra Tutor</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com" defer></script>
+    <!-- 引入 Google Fonts: Noto Sans SC & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 KaTeX CSS & JS 渲染标准数学公式 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" defer></script>
+
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            background-color: #f0f7f4; /* 护眼浅豆绿课堂底色 */
+            color: #1e293b;
+        }
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        /* 智慧黑板顶部渐变 */
+        .chalkboard-header {
+            background: linear-gradient(135deg, #163a2b 0%, #245842 55%, #1d4e3a 100%);
+            box-shadow: 0 4px 24px rgba(22, 58, 43, 0.18);
+        }
+        /* 提示卡片展开动画 */
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hint-enter {
+            animation: slideDown 0.3s ease-out forwards;
+        }
+        /* 语音音波动画 */
+        @keyframes pulseWave {
+            0%, 100% { transform: scaleY(0.45); }
+            50% { transform: scaleY(1.25); }
+        }
+        .speaking-bar {
+            display: inline-block;
+            width: 3px;
+            height: 12px;
+            background-color: #10b981;
+            margin: 0 1px;
+            border-radius: 2px;
+            animation: pulseWave 0.55s infinite ease-in-out;
+        }
+        .speaking-bar:nth-child(2) { animation-delay: 0.18s; }
+        .speaking-bar:nth-child(3) { animation-delay: 0.36s; }
+        /* 公式字号微调 */
+        .katex { font-size: 1.15em; }
+        :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+        button:disabled { cursor: not-allowed; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 顶部智慧黑板导航栏 -->
+    <header class="chalkboard-header text-white sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-3.5">
+            <!-- 第一行：标题与语言/语音控制 -->
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="bg-emerald-400/20 border border-emerald-300/30 p-2.5 rounded-xl shrink-0">
+                        <svg class="w-7 h-7 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg md:text-xl font-bold tracking-wide flex flex-wrap items-center gap-2">
+                            <span>佳华初二代数互动复习课堂 · Grade 8 Algebra</span>
+                            <span class="text-xs font-normal bg-amber-400/20 text-amber-200 border border-amber-300/30 px-2.5 py-0.5 rounded-full">提问式引导 · Socratic Tutor</span>
+                        </h1>
+                        <p class="text-xs text-emerald-100/80 mt-0.5">
+                            因式分解 Factorization (4) · 分式 Rational Expressions (3) · 二次根式 Radicals (3)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 控制工具栏：语言切换 + 语音切换 + 换一批 -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- 页面显示语言切换 -->
+                    <div class="flex items-center bg-black/25 p-1 rounded-xl border border-white/15 text-xs font-medium">
+                        <button type="button" id="lang-mode-both" onclick="setDisplayLang('both')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-white shadow-xs transition cursor-pointer">
+                            双语 Bilingual
+                        </button>
+                        <button type="button" id="lang-mode-zh" onclick="setDisplayLang('zh')" class="px-2.5 py-1.5 rounded-lg text-emerald-100 hover:text-white transition cursor-pointer">
+                            仅中文
+                        </button>
+                        <button type="button" id="lang-mode-en" onclick="setDisplayLang('en')" class="px-2.5 py-1.5 rounded-lg text-emerald-100 hover:text-white transition cursor-pointer">
+                            English
+                        </button>
+                    </div>
+
+                    <!-- 语音朗读语言切换 -->
+                    <button type="button" id="voiceLangBtn" onclick="toggleVoiceLang()" class="flex items-center gap-1 bg-white/10 hover:bg-white/20 border border-white/20 px-2.5 py-2 rounded-xl text-xs font-medium transition cursor-pointer" title="切换语音讲解语言 / Switch Voice Language">
+                        <span>🗣️</span>
+                        <span id="voiceLangText">语音：中文</span>
+                    </button>
+
+                    <!-- 语音总开关 -->
+                    <button type="button" id="voiceToggleBtn" onclick="toggleGlobalVoice()" aria-pressed="true" class="flex items-center gap-1 bg-white/10 hover:bg-white/20 border border-white/20 px-2.5 py-2 rounded-xl text-xs font-medium transition cursor-pointer">
+                        <span id="voiceIcon">🔊</span>
+                        <span id="voiceStatusText">开启</span>
+                    </button>
+                    <button type="button" id="voiceStopBtn" onclick="stopTeacherVoice()" class="flex items-center gap-1 bg-white/10 hover:bg-white/20 border border-white/20 px-2.5 py-2 rounded-xl text-xs font-medium transition cursor-pointer" aria-label="停止当前语音 / Stop speech">⏹ 停止</button>
+
+                    <!-- 重新生成10道题 -->
+                    <button type="button" onclick="generateNewQuiz()" class="flex items-center gap-1.5 bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-3.5 py-2 rounded-xl text-xs shadow-sm transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        <span>换一批新题 / New Set</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 第二行：四档难度选择器 + 实时进度条 -->
+            <div class="mt-3 pt-3 border-t border-white/15 flex flex-col md:flex-row md:items-center justify-between gap-2.5 text-xs">
+                <!-- 四档难度切换 -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-emerald-200 font-semibold mr-1">难度 / Difficulty:</span>
+                    <button type="button" id="diff-progressive" onclick="setDifficultyMode('progressive')"
+                        class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-900 font-bold shadow-xs transition cursor-pointer">
+                        📈 阶梯递增 Progressive
+                    </button>
+                    <button type="button" id="diff-foundation" onclick="setDifficultyMode('foundation')"
+                        class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-100 font-medium transition cursor-pointer">
+                        🌱 基础巩固 Foundation
+                    </button>
+                    <button type="button" id="diff-intermediate" onclick="setDifficultyMode('intermediate')"
+                        class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-100 font-medium transition cursor-pointer">
+                        🚀 进阶综合 Intermediate
+                    </button>
+                    <button type="button" id="diff-challenge" onclick="setDifficultyMode('challenge')"
+                        class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-100 font-medium transition cursor-pointer">
+                        🔥 培优挑战 Challenge
+                    </button>
+                </div>
+
+                <!-- 提示次数与作答进度 -->
+                <div class="flex items-center gap-3 w-full md:w-auto">
+                    <span id="hintCounterText" class="text-amber-200 whitespace-nowrap">提示 / Hints: 0</span>
+                    <span id="progressText" class="text-emerald-100 whitespace-nowrap">进度 / Progress: 0/10</span>
+                    <div class="w-full md:w-28 bg-black/25 rounded-full h-2 overflow-hidden">
+                        <div id="progressBar" class="bg-amber-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 系统消息提示条 -->
+    <div id="toastBanner" class="hidden max-w-5xl mx-auto w-full px-4 mt-4" role="status" aria-live="polite">
+        <div class="bg-amber-50 border border-amber-300 text-amber-800 px-4 py-2.5 rounded-xl text-sm flex items-center justify-between shadow-sm">
+            <span id="toastMessage">提示信息</span>
+            <button type="button" onclick="document.getElementById('toastBanner').classList.add('hidden')" class="text-amber-600 hover:text-amber-900 font-bold ml-4 cursor-pointer">✕</button>
+        </div>
+    </div>
+
+    <!-- 主体内容区 -->
+    <main class="flex-grow max-w-5xl mx-auto w-full px-4 py-6">
+        <!-- 当前模式引导说明卡 -->
+        <div id="modeBanner" class="mb-5 bg-white/90 border border-emerald-200/80 rounded-2xl px-4 py-3 text-xs md:text-sm text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-2xs">
+            <div id="modeDescription"></div>
+            <span class="text-xs text-emerald-700 font-medium shrink-0">💡 点击“老师提示”获取反问引导</span>
+        </div>
+
+        <!-- 成绩单汇总区（交卷后显示） -->
+        <section id="resultSummaryCard" class="hidden mb-6 bg-white rounded-2xl p-6 shadow-md border-2 border-emerald-500" aria-live="polite">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold">批改完成 · Grading Summary</span>
+                        <span id="starRatingBadge" class="text-base tracking-wider">⭐⭐⭐⭐⭐</span>
+                    </div>
+                    <h2 id="scoreHeadline" class="text-2xl font-bold text-slate-800">得分 / Score：100 / 100</h2>
+                    <div id="teacherOverallComment" class="text-slate-600 mt-1.5 text-sm leading-relaxed space-y-1"></div>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <button type="button" onclick="scrollToFirstWrong()" id="jumpWrongBtn" class="hidden px-4 py-2.5 bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 rounded-xl text-sm font-semibold transition cursor-pointer">
+                        定位首道错题 / First Mistake
+                    </button>
+                    <button type="button" id="retryWrongBtn" onclick="retryWrongQuestions()" class="hidden px-4 py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-200 rounded-xl text-sm font-semibold transition cursor-pointer">
+                        错题重练 / Retry Mistakes
+                    </button>
+                    <button type="button" onclick="generateNewQuiz()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold shadow transition cursor-pointer">
+                        再练一套 / New Set
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 10道题目卡片容器 -->
+        <div id="questionsContainer" class="space-y-6"></div>
+
+        <!-- 底部交卷区域 -->
+        <div class="mt-8 mb-12 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-sm text-slate-600 space-y-1">
+                <p class="font-semibold text-slate-800">📝 交卷前自检 / Self-Check Before Submitting：</p>
+                <p class="bi-zh">1. 因式分解检查是否已分解到不能再分解为止；2. 分式方程检查是否已排除增根；3. 二次根式检查分母是否已无根号。</p>
+                <p class="bi-en text-xs text-slate-500">1. Ensure complete factorization; 2. Reject extraneous roots in rational equations; 3. Rationalize all denominators.</p>
+            </div>
+            <button type="button" id="submitAllBtn" onclick="submitAllAnswers()" class="w-full sm:w-auto px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-base rounded-xl shadow-lg shadow-emerald-600/20 transition cursor-pointer shrink-0">
+                📝 提交全部答案 / Submit All
+            </button>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-slate-800 text-slate-400 text-xs py-4 text-center">
+        初二数学中英双语互动复习系统 · Grade 8 Bilingual Algebra Socratic Tutor
+    </footer>
+
+    <script>
+        // ============================================================================
+        // 1. 全局状态、四档难度配置与双语语音引擎 (Web Speech API)
+        // ============================================================================
+        let currentQuestions = [];
+        let difficultyMode = 'progressive'; // 'progressive' | 'foundation' | 'intermediate' | 'challenge'
+        let displayLang = 'both'; // 'both' | 'zh' | 'en'
+        let voiceLang = 'zh'; // 'zh' | 'en'
+        let isVoiceEnabled = true;
+        let isSubmitted = false;
+        let totalHintsUsed = 0;
+
+        // 难度模式元数据
+        const DIFFICULTY_META = {
+            progressive: {
+                zh: "📈 <strong>当前模式：阶梯递增</strong>（第1–3题基础巩固 → 第4–7题进阶综合 → 第8–10题培优挑战，循序渐进提升思维深度）",
+                en: "📈 <strong>Current Mode: Progressive</strong> (Q1–3 Foundation → Q4–7 Intermediate → Q8–10 Challenge for gradual mastery)"
+            },
+            foundation: {
+                zh: "🌱 <strong>当前模式：基础巩固</strong>（本组 10 道题全部为基础难度；按因式分解 4 题、分式 3 题、二次根式 3 题抽取）",
+                en: "🌱 <strong>Current Mode: Foundation</strong> (All 10 questions are Foundation level: 4 factorization, 3 rational expressions, and 3 radicals.)"
+            },
+            intermediate: {
+                zh: "🚀 <strong>当前模式：进阶综合</strong>（本组 10 道题全部为进阶难度；按因式分解 4 题、分式 3 题、二次根式 3 题抽取）",
+                en: "🚀 <strong>Current Mode: Intermediate</strong> (All 10 questions are Intermediate level: 4 factorization, 3 rational expressions, and 3 radicals.)"
+            },
+            challenge: {
+                zh: "🔥 <strong>当前模式：培优挑战</strong>（本组 10 道题全部为挑战难度；按因式分解 4 题、分式 3 题、二次根式 3 题抽取）",
+                en: "🔥 <strong>Current Mode: Challenge</strong> (All 10 questions are Challenge level: 4 factorization, 3 rational expressions, and 3 radicals.)"
+            }
+        };
+
+        // 题卡难度徽章样式
+        const LEVEL_BADGE = {
+            1: {
+                zh: "🌱 基础",
+                en: "Foundation",
+                cls: "bg-emerald-100 text-emerald-800 border-emerald-200"
+            },
+            2: {
+                zh: "🚀 进阶",
+                en: "Intermediate",
+                cls: "bg-amber-100 text-amber-800 border-amber-200"
+            },
+            3: {
+                zh: "🔥 挑战",
+                en: "Challenge",
+                cls: "bg-rose-100 text-rose-800 border-rose-200"
+            }
+        };
+
+        // 答对鼓励语库（中英双语）
+        const ENCOURAGEMENTS = [
+            {
+                zh: "太棒了！你敏锐地捕捉到了式子的代数结构，思路非常清晰！",
+                en: "Awesome! You spotted the algebraic structure sharply and reasoned clearly!"
+            },
+            {
+                zh: "完全正确！这道题的易错陷阱被你稳稳避开了，继续保持！",
+                en: "Spot on! You neatly avoided every trap in this problem. Keep up the momentum!"
+            },
+            {
+                zh: "真厉害！代数变形严谨准确，这就是数学思维的力量！",
+                en: "Impressive! Your algebraic manipulation is rigorous and accurate—great mathematical thinking!"
+            },
+            {
+                zh: "漂亮！独立思考并成功拿下这一题，老师为你点赞！",
+                en: "Brilliant! You thought it through independently and nailed it. Well done!"
+            },
+            {
+                zh: "非常出色！你的符号意识和化简功底都很扎实，继续冲刺！",
+                en: "Outstanding! Your sign awareness and simplification skills are rock-solid!"
+            }
+        ];
+
+        // 切换难度模式
+        function setDifficultyMode(mode) {
+            if (!Object.prototype.hasOwnProperty.call(DIFFICULTY_META, mode) || mode === difficultyMode) return;
+            if (hasUnsubmittedWork() && !window.confirm('切换难度会清空当前答题进度，确定继续吗？ / Changing difficulty will reset this set. Continue?')) return;
+            difficultyMode = mode;
+            ['progressive', 'foundation', 'intermediate', 'challenge'].forEach(m => {
+                const btn = document.getElementById(`diff-${m}`);
+                if (!btn) return;
+                btn.className = m === mode
+                    ? "px-2.5 py-1 rounded-lg bg-amber-400 text-slate-900 font-bold shadow-xs transition cursor-pointer"
+                    : "px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-100 font-medium transition cursor-pointer";
+                btn.setAttribute('aria-pressed', String(m === mode));
+            });
+            updateModeBanner();
+            generateNewQuiz(true);
+        }
+
+        function hasUnsubmittedWork() {
+            return !isSubmitted && (totalHintsUsed > 0 || currentQuestions.some(q => (q.userAnswer || '').trim().length > 0));
+        }
+
+        function updateModeBanner() {
+            const meta = DIFFICULTY_META[difficultyMode];
+            document.getElementById('modeDescription').innerHTML = renderBiBlock(meta.zh, meta.en, "text-xs text-slate-500 mt-0.5");
+        }
+
+        // 切换页面双语显示模式 ('both' | 'zh' | 'en')
+        function setDisplayLang(mode) {
+            displayLang = mode;
+            ['both', 'zh', 'en'].forEach(m => {
+                const btn = document.getElementById(`lang-mode-${m}`);
+                if (m === mode) {
+                    btn.className = "px-2.5 py-1.5 rounded-lg bg-emerald-500 text-white shadow-xs transition cursor-pointer";
+                } else {
+                    btn.className = "px-2.5 py-1.5 rounded-lg text-emerald-100 hover:text-white transition cursor-pointer";
+                }
+            });
+            applyDisplayLangVisibility();
+        }
+
+        function applyDisplayLangVisibility() {
+            document.querySelectorAll('.bi-zh').forEach(el => {
+                el.classList.toggle('hidden', displayLang === 'en');
+            });
+            document.querySelectorAll('.bi-en').forEach(el => {
+                el.classList.toggle('hidden', displayLang === 'zh');
+            });
+        }
+
+        function renderBiBlock(zhHtml, enHtml, enExtraClass = "text-xs text-slate-500 mt-0.5") {
+            const hideZh = displayLang === 'en' ? 'hidden' : '';
+            const hideEn = displayLang === 'zh' ? 'hidden' : '';
+            return `
+                <span class="block bi-zh ${hideZh}">${zhHtml}</span>
+                <span class="block bi-en ${enExtraClass} ${hideEn}">${enHtml}</span>
+            `;
+        }
+
+        // Web Speech API：使用运行标识避免 cancel 后旧回调恢复音波或继续播报。
+        let speechRunId = 0;
+        let activeSpeechIndicator = null;
+
+        function stopTeacherVoice() {
+            speechRunId += 1;
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) { console.warn('停止语音失败:', e); }
+            }
+            clearAllSpeakingIndicators();
+            activeSpeechIndicator = null;
+        }
+
+        function checkSpeechSupport() {
+            if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+                isVoiceEnabled = false;
+                updateVoiceBtnUI();
+                showToast('当前浏览器不支持语音合成，已切换为纯文字引导。 / Speech synthesis is not supported.');
+                return false;
+            }
+            return true;
+        }
+
+        function toggleVoiceLang() {
+            voiceLang = voiceLang === 'zh' ? 'en' : 'zh';
+            document.getElementById('voiceLangText').textContent = voiceLang === 'zh' ? '语音：中文' : 'Voice: EN';
+            stopTeacherVoice();
+        }
+
+        function toggleGlobalVoice() {
+            if (!checkSpeechSupport()) return;
+            isVoiceEnabled = !isVoiceEnabled;
+            if (!isVoiceEnabled) stopTeacherVoice();
+            updateVoiceBtnUI();
+        }
+
+        function updateVoiceBtnUI() {
+            const icon = document.getElementById('voiceIcon');
+            const text = document.getElementById('voiceStatusText');
+            const btn = document.getElementById('voiceToggleBtn');
+            if (!icon || !text) return;
+            icon.textContent = isVoiceEnabled ? '🔊' : '🔇';
+            text.textContent = isVoiceEnabled ? '开启' : '静音';
+            if (btn) btn.setAttribute('aria-pressed', String(isVoiceEnabled));
+        }
+
+        function chooseSpeechVoice(lang) {
+            if (!('speechSynthesis' in window)) return null;
+            const voices = window.speechSynthesis.getVoices() || [];
+            if (lang === 'zh') {
+                const chinese = voices.filter(v => /^zh[-_]CN$/i.test(v.lang) || /^zh[-_]Hans(?:[-_]CN)?$/i.test(v.lang));
+                const preferred = chinese.find(v => /xiaoxiao|晓晓|xiaoyi|晓伊|yunxi|云希|google.*普通话|普通话.*google/i.test(v.name))
+                    || chinese.find(v => /online|natural|neural/i.test(v.name));
+                return preferred || chinese[0] || null;
+            }
+            const english = voices.filter(v => /^en[-_]US$/i.test(v.lang) || /^en[-_]CA$/i.test(v.lang) || /^en[-_]GB$/i.test(v.lang));
+            return english.find(v => /jenny|aria|samantha|guy|sonia|google us english/i.test(v.name))
+                || english.find(v => /online|natural|neural/i.test(v.name))
+                || english[0] || null;
+        }
+
+        // 将数学表达转化为自然课堂口语并朗读。
+        function speakTeacherHint(hintObj, qIndex, hintStep) {
+            if (!isVoiceEnabled || !checkSpeechSupport() || !hintObj) return;
+            const rawText = voiceLang === 'zh' ? hintObj.zh : hintObj.en;
+            let spokenText = String(rawText || '');
+            if (voiceLang === 'zh') {
+                spokenText = spokenText
+                    .replace(/x\^4|x⁴/g, 'x 的四次方')
+                    .replace(/([xyab])\^2|([xyab])²/gi, (_, a, b) => `${a || b} 的平方`)
+                    .replace(/√\(([^)]+)\)/g, '根号下 $1')
+                    .replace(/√(\d+|[a-zA-Z])/g, '根号 $1')
+                    .replace(/≠/g, '不等于').replace(/≥/g, '大于等于').replace(/≤/g, '小于等于')
+                    .replace(/×/g, '乘以').replace(/\$/g, '');
+            } else {
+                spokenText = spokenText
+                    .replace(/x\^4|x⁴/g, 'x to the fourth power')
+                    .replace(/([xyab])\^2|([xyab])²/gi, (_, a, b) => `${a || b} squared`)
+                    .replace(/√\(([^)]+)\)/g, 'the square root of $1')
+                    .replace(/√(\d+|[a-zA-Z])/g, 'the square root of $1')
+                    .replace(/≠/g, ' is not equal to ').replace(/≥/g, ' is greater than or equal to ')
+                    .replace(/≤/g, ' is less than or equal to ').replace(/×/g, ' times ').replace(/\$/g, '');
+            }
+            if (!spokenText.trim()) return;
+
+            stopTeacherVoice();
+            const thisRun = speechRunId;
+            const utterance = new SpeechSynthesisUtterance(spokenText);
+            utterance.lang = voiceLang === 'zh' ? 'zh-CN' : 'en-US';
+            utterance.rate = voiceLang === 'zh' ? 0.91 : 0.95;
+            utterance.pitch = 1.0;
+            const voice = chooseSpeechVoice(voiceLang);
+            if (voice) utterance.voice = voice;
+
+            const indicator = document.getElementById(`speak-wave-${qIndex}-${hintStep}`);
+            activeSpeechIndicator = indicator;
+            utterance.onstart = () => {
+                if (thisRun !== speechRunId) return;
+                clearAllSpeakingIndicators();
+                if (indicator) indicator.classList.remove('hidden');
+            };
+            const finish = () => {
+                if (thisRun !== speechRunId) return;
+                if (indicator) indicator.classList.add('hidden');
+                activeSpeechIndicator = null;
+            };
+            utterance.onend = finish;
+            utterance.onerror = finish;
+            // 部分浏览器在 cancel() 后立即 speak() 会丢失新任务；稍作延迟并再次核对运行标识。
+            window.setTimeout(() => {
+                if (thisRun !== speechRunId || !isVoiceEnabled) return;
+                try {
+                    window.speechSynthesis.speak(utterance);
+                } catch (e) {
+                    finish();
+                    console.warn('语音播报异常:', e);
+                    showToast('语音播放失败，请检查浏览器语音设置。 / Speech playback failed.');
+                }
+            }, 50);
+        }
+
+        function clearAllSpeakingIndicators() {
+            document.querySelectorAll('.speak-wave').forEach(el => el.classList.add('hidden'));
+        }
+
+        function showToast(msg) {
+            const banner = document.getElementById('toastBanner');
+            document.getElementById('toastMessage').textContent = msg;
+            banner.classList.remove('hidden');
+        }
+
+        // ============================================================================
+        // 2. 分层动态题库与苏格拉底反问式提示（绝不剧透公式与中间结果）
+        // ============================================================================
+        function buildAllQuestionPools() {
+            const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+            const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+            // ==================== 一、因式分解 (Factorization) ====================
+            const a1 = randInt(2, 5), k1 = randInt(2, 6);
+            const sq1 = randInt(3, 9);
+            const ps1 = randInt(2, 7);
+            const com2 = randInt(2, 5), sq2 = randInt(2, 5);
+            const crP = randInt(1, 5), crQ = randInt(2, 6);
+            const biquadA = randInt(1, 2), biquadB = randInt(2, 4);
+
+            const factoringPool = [
+                // Level 1: 基础 - 提公因式
+                {
+                    level: 1,
+                    categoryZh: "因式分解", categoryEn: "Factorization",
+                    tagColor: "bg-teal-100 text-teal-800 border-teal-200",
+                    typeZh: "提公因式法", typeEn: "Factoring Out GCF",
+                    promptZh: "分解因式：", promptEn: "Factorize completely:",
+                    mathLatex: `$$${a1 * k1}x^2y - ${a1}xy^2$$`,
+                    placeholder: "请输入答案 / Enter your answer",
+                    symbols: ["x", "y", "(", ")", "²", "+", "-"],
+                    hints: [
+                        {
+                            zh: "第一步（观察结构）：先数一数式子有几项？这两项在数字系数和字母上，有没有“共同拥有的部分”？",
+                            en: "Step 1 (Observe Structure): Count the terms. What numerical factor and variables are shared by both terms?"
+                        },
+                        {
+                            zh: "第二步（寻找最大公因式）：提取字母时，应该取相同字母的最高次幂，还是最低次幂？系数别忘了也找最大公约数哦。",
+                            en: "Step 2 (Find the GCF): When factoring out shared variables, should you take their highest or lowest exponent? Don't forget the coefficients!"
+                        },
+                        {
+                            zh: "第三步（逆向验证）：把公因式写到括号外面后，括号里面的每一项怎么算？你可以用乘法分配律展开验算一下符号和指数。",
+                            en: "Step 3 (Verify by Expanding): Divide each term by your GCF to find what goes inside, then mentally distribute back to check signs and exponents."
+                        }
+                    ],
+                    standardAnswers: [`${a1}xy(${k1}x-y)`, `${a1}yx(${k1}x-y)`],
+                    displayAnswer: `${a1}xy(${k1}x - y)`,
+                    diagnose: (u) => {
+                        if (!u.includes('(')) return { zh: "因式分解的结果必须写成几个整式“乘积”的形式，你还没有把公因式提到括号外面。", en: "Factorization must be written as a product of polynomials; factor the GCF outside parentheses." };
+                        if (!u.startsWith(`${a1}`)) return { zh: `数字系数的最大公约数 ${a1} 还没有提取出来，公因式提取不彻底！`, en: `The numerical GCF ${a1} was not factored out—factorization is incomplete!` };
+                        if (u.includes('+y)')) return { zh: "符号出错啦！提出正的公因式后，括号内部的运算符号应与原式保持一致。", en: "Sign error! Factoring out a positive GCF preserves the original minus sign inside." };
+                        return { zh: `提取公因式 ${a1}xy 后，括号内两项应分别为原式各项除以 ${a1}xy 的商。`, en: `After factoring out ${a1}xy, divide each original term by ${a1}xy to obtain (${k1}x - y).` };
+                    },
+                    explanationZh: `系数的最大公约数为 ${a1}，相同字母的最低次幂为 $xy$，提取公因式 $${a1}xy$ 得 $${a1}xy(${k1}x - y)$。`,
+                    explanationEn: `The GCF of the coefficients is ${a1} and lowest variable powers give $xy$, yielding $${a1}xy(${k1}x - y)$.`
+                },
+                // Level 1: 基础 - 平方差公式
+                {
+                    level: 1,
+                    categoryZh: "因式分解", categoryEn: "Factorization",
+                    tagColor: "bg-teal-100 text-teal-800 border-teal-200",
+                    typeZh: "公式法（两项式）", typeEn: "Binomial Identity",
+                    promptZh: "分解因式：", promptEn: "Factorize the binomial:",
+                    mathLatex: `$$x^2 - ${sq1 * sq1}$$`,
+                    placeholder: "请输入答案 / Enter your answer",
+                    symbols: ["x", "(", ")", "²", "+", "-"],
+                    hints: [
+                        {
+                            zh: "第一步（观察结构）：这个多项式只有两项，且中间是减号。回顾整式乘法，哪两个括号相乘展开后只剩两项？",
+                            en: "Step 1 (Observe Structure): Notice there are two terms separated by a minus sign. Which product of two binomials simplifies to just two terms?"
+                        },
+                        {
+                            zh: `第二步（转化视角）：常数项 ${sq1 * sq1} 可以写成哪个正整数的平方？试着把两项都看成“某个整体”的平方。`,
+                            en: `Step 2 (Reframe): Can ${sq1 * sq1} be written as the square of an integer? View both terms as squares of single quantities.`
+                        },
+                        {
+                            zh: "第三步（注意符号）：两个平方相减，分解成两个一次二项式相乘时，两个括号里的连接符号有什么特点？",
+                            en: "Step 3 (Check Signs): When factoring a difference of two squares into two binomials, how do the signs inside the two parentheses differ?"
+                        }
+                    ],
+                    standardAnswers: [`(x+${sq1})(x-${sq1})`, `(x-${sq1})(x+${sq1})`],
+                    displayAnswer: `(x + ${sq1})(x - ${sq1})`,
+                    diagnose: (u) => {
+                        if (u.includes(`${sq1 * sq1}`)) return { zh: `没有先对常数项 ${sq1 * sq1} 开平方！它等于 ${sq1}²，而不是直接使用 ${sq1 * sq1}。`, en: `Take the square root of ${sq1 * sq1} first (${sq1 * sq1} = ${sq1}²) before applying the identity.` };
+                        if (u.includes(`(x-${sq1})²`) || u.includes(`(x-${sq1})(x-${sq1})`)) return { zh: "混淆了乘法公式！两项平方相减应分解为“两数和”与“两数差”的乘积，而不是完全平方。", en: "Confused identities! A difference of two squares factors into (sum)(difference), not a squared binomial." };
+                        return { zh: `将 ${sq1 * sq1} 写为 ${sq1}²，逆用平方差公式得 (x + ${sq1})(x - ${sq1})。`, en: `Rewrite ${sq1 * sq1} as ${sq1}² and apply the difference of squares to get (x + ${sq1})(x - ${sq1}).` };
+                    },
+                    explanationZh: `$x^2 - ${sq1 * sq1} = x^2 - ${sq1}^2 = (x + ${sq1})(x - ${sq1})$。`,
+                    explanationEn: `$x^2 - ${sq1 * sq1} = x^2 - ${sq1}^2 = (x + ${sq1})(x - ${sq1})$.`
+                },
+                // Level 1: 基础 - 完全平方公式
+                {
+                    level: 1,
+                    categoryZh: "因式分解", categoryEn: "Factorization",
+                    tagColor: "bg-teal-100 text-teal-800 border-teal-200",
+                    typeZh: "公式法（三项式）", typeEn: "Trinomial Identity",
+                    promptZh: "分解因式：", promptEn: "Factorize completely:",
+                    mathLatex: `$$x^2 - ${2 * ps1}x + ${ps1 * ps1}$$`,
+                    placeholder: "请输入答案 / Enter your answer",
+                    symbols: ["x", "(", ")", "²", "+", "-"],
+                    hints: [
+                        {
+                            zh: "第一步（观察首尾）：这是一个二次三项式，先盯着首项和尾项看，它们是不是都是“完全平方项”？",
+                            en: "Step 1 (Check Ends): Look closely at the first and last terms of this trinomial—are both of them perfect squares?"
+                        },
+                        {
+                            zh: "第二步（验证中间项）：如果把首尾两项的算术平方根乘起来再乘以 2，结果和中间项的绝对值相等吗？",
+                            en: "Step 2 (Verify Middle Term): Multiply the square roots of the first and last terms, then double it. Does it match the middle term's magnitude?"
+                        },
+                        {
+                            zh: "第三步（确定符号）：既然符合完全平方式的结构，括号里面的加减号由原式的哪一项符号来决定？",
+                            en: "Step 3 (Determine Sign): Once confirmed as a perfect square trinomial, which term's sign determines the sign inside the squared binomial?"
+                        }
+                    ],
+                    standardAnswers: [`(x-${ps1})²`, `(x-${ps1})^2`, `(x-${ps1})(x-${ps1})`],
+                    displayAnswer: `(x - ${ps1})²`,
+                    diagnose: (u) => {
+                        if (u.includes(`+${ps1}`)) return { zh: "中间项是负号，因此完全平方式括号内也应该是减号。", en: "Since the middle term is negative, the binomial inside should use a minus sign." };
+                        return { zh: `首尾分别是 x 和 ${ps1} 的平方，中间项为 -2·x·${ps1}，故分解为 (x - ${ps1})²。`, en: `With end squares x² and ${ps1}² and middle term -2·x·${ps1}, this factors to (x - ${ps1})².` };
+                    },
+                    explanationZh: `$x^2 - ${2 * ps1}x + ${ps1 * ps1} = x^2 - 2 \\cdot x \\cdot ${ps1} + ${ps1}^2 = (x - ${ps1})^2$。`,
+                    explanationEn: `$x^2 - ${2 * ps1}x + ${ps1 * ps1} = x^2 - 2 \\cdot x \\cdot ${ps1} + ${ps1}^2 = (x - ${ps1})^2$.`
+                },
+                // Level 2: 进阶 - 先提公因式再用平方差
+                {
+                    level: 2,
+                    categoryZh: "因式分解", categoryEn: "Factorization",
+                    tagColor: "bg-teal-100 text-teal-800 border-teal-200",
+                    typeZh: "综合分解（提+套）", typeEn: "Multi-step Factoring",
+                    promptZh: "彻底分解因式：", promptEn: "Factorize completely:",
+                    mathLatex: `$$${com2}x^2 - ${com2 * sq2 * sq2}$$`,
+                    placeholder: "请输入答案 / Enter your answer",
+                    symbols: ["x", "(", ")", "²", "+", "-"],
+                    hints: [
+                        {
+                            zh: "第一步（顺序策略）：看到任何因式分解题，第一步永远不是直接套公式，而是先检查什么？",
+                            en: "Step 1 (Order of Operations): Before looking for any special algebraic formula, what is ALWAYS the very first thing to check?"
+                        },
+                        {
+                            zh: "第二步（观察余式）：提取出公因式之后，把目光聚焦在括号里面的式子上——它现在呈现出什么结构？",
+                            en: "Step 2 (Inspect Remainder): After factoring out the GCF, focus solely on the expression left inside the parentheses—what structure does it have?"
+                        },
+                        {
+                            zh: "第三步（彻查到底）：因式分解要求分解到每一个因式在有理数范围内都不能再分解为止，检查你的括号里还有二次项吗？",
+                            en: "Step 3 (Completeness Check): Factorization must continue until no factor can be broken down further over the rationals. Does a quadratic factor remain?"
+                        }
+                    ],
+                    standardAnswers: [`${com2}(x+${sq2})(x-${sq2})`, `${com2}(x-${sq2})(x+${sq2})`],
+                    displayAnswer: `${com2}(x + ${sq2})(x - ${sq2})`,
+                    diagnose: (u) => {
+                        if (u.includes(`x²-${sq2 * sq2}`) || u.includes(`x^2-${sq2 * sq2}`)) return { zh: "分解不彻底！提取公因式后，括号里的二次二项式还可以继续用平方差公式分解。", en: "Incomplete factorization! The binomial inside parentheses can still be factored via difference of squares." };
+                        return { zh: `先提公因式 ${com2} 得 ${com2}(x² - ${sq2 * sq2})，再继续分解为 ${com2}(x + ${sq2})(x - ${sq2})。`, en: `First factor out ${com2} to get ${com2}(x² - ${sq2 * sq2}), then factor further into ${com2}(x + ${sq2})(x - ${sq2}).` };
+                    },
+                    explanationZh: `原式 $= ${com2}(x^2 - ${sq2 * sq2}) = ${com2}(x + ${sq2})(x - ${sq2})$。`,
+                    explanationEn: `Factor out ${com2} first: $${com2}(x^2 - ${sq2 * sq2}) = ${com2}(x + ${sq2})(x - ${sq2})$.`
+                },
+                // Level 2: 进阶 - 十字相乘法
+                {
+                    level: 2,
+                    categoryZh: "因式分解", categoryEn: "Factorization",
+                    tagColor: "bg-teal-100 text-teal-800 border-teal-200",
+                    typeZh: "二次三项式拆分", typeEn: "Quadratic Trinomial",
+                    promptZh: "分解因式：", promptEn: "Factorize the quadratic:",
+                    mathLatex: `$$x^2 - ${crP + crQ}x + ${crP * crQ}$$`,
+                    placeholder: "请输入答案 / Enter your answer",
+                    symbols: ["x", "(", ")", "+", "-"],
+                    hints: [
+                        {
+                            zh: `第一步（分析特征）：首项是 x²，但常数项 ${crP * crQ} 不是完全平方数，无法直接用完全平方公式。想想两个一次式 (x + p)(x + q) 展开后的规律是什么？`,
+                            en: `Step 1 (Analyze Pattern): The constant ${crP * crQ} isn't a square. Recall how (x + p)(x + q) expands—how do p and q relate to the middle and last coefficients?`
+                        },
+                        {
+                            zh: `第二步（符号推理）：看常数项是正号（+${crP * crQ}），而一次项系数是负号（-${crP + crQ}），这说明你要找的两个常数 p 和 q 是同号还是异号？正还是负？`,
+                            en: `Step 2 (Sign Deduction): The product is positive (+${crP * crQ}) while the sum is negative (-${crP + crQ}). What does this tell you about the signs of the two numbers?`
+                        },
+                        {
+                            zh: `第三步（锁定因数）：列出 ${crP * crQ} 的正整数因数对，看看哪一对的和正好等于 ${crP + crQ}，再带上刚才判断的符号即可。`,
+                            en: `Step 3 (Match Pair): List factor pairs of ${crP * crQ} that add up to ${crP + crQ}, then attach the signs you deduced.`
+                        }
+                    ],
+                    standardAnswers: [`(x-${crP})(x-${crQ})`, `(x-${crQ})(x-${crP})`],
+                    displayAnswer: `(x - ${crP})(x - ${crQ})`,
+                    diagnose: (u) => {
+                        if (u.includes('+')) return { zh: "符号判断反了！两数乘积为正、和为负，说明这两个数都是负数。", en: "Sign error! A positive product with a negative sum means both constants must be negative." };
+                        return { zh: `因为 (-${crP}) × (-${crQ}) = ${crP * crQ} 且 (-${crP}) + (-${crQ}) = -${crP + crQ}，故分解为 (x - ${crP})(x - ${crQ})。`, en: `Since (-${crP})(-${crQ}) = ${crP * crQ} and (-${crP}) + (-${crQ}) = -${crP + crQ}, it factors to (x - ${crP})(x - ${crQ}).` };
+                    },
+                    explanationZh: `常数项分解为 $(-${crP}) \\times (-${crQ})$，其和为 $-${crP + crQ}$，故原式 $= (x - ${crP})(x - ${crQ})$。`,
+                    explanationEn: `Splitting the constant into $(-${crP}) \\times (-${crQ})$ gives sum $-${crP + crQ}$, so it factors to $(x - ${crP})(x - ${crQ})$.`
+                },
+                // Level 3: 挑战 - 双二次型/换元彻底分解
+                {
+                    level: 3,
+                    categoryZh: "因式分解", categoryEn: "Factorization",
+                    tagColor: "bg-teal-100 text-teal-800 border-teal-200",
+                    typeZh: "换元与多次分解", typeEn: "Substitution & Repeated Factoring",
+                    promptZh: "在有理数范围内彻底分解因式：", promptEn: "Factorize completely over the rationals:",
+                    mathLatex: `$$x^4 - ${(biquadA * biquadA + biquadB * biquadB)}x^2 + ${biquadA * biquadA * biquadB * biquadB}$$`,
+                    placeholder: "请输入答案 / Enter your answer",
+                    symbols: ["x", "(", ")", "²", "+", "-"],
+                    hints: [
+                        {
+                            zh: "第一步（整体换元视角）：式子中出现的是 x⁴ 和 x²，如果把 x² 暂时看作一个整体字母 t，原式就变成了一个什么类型的多项式？",
+                            en: "Step 1 (Substitution Lens): Notice the powers are x⁴ and x². If you temporarily treat x² as a single variable t, what familiar quadratic form appears?"
+                        },
+                        {
+                            zh: "第二步（分解关于 x² 的三项式）：先对这个关于 x² 的二次三项式做因式分解，你会得到两个形如 (x² - 常数) 的括号。",
+                            en: "Step 2 (Factor in Terms of x²): Factor this quadratic in x² first; you should obtain two factors of the form (x² - constant)."
+                        },
+                        {
+                            zh: "第三步（警惕二次分解）：还原回 x² 后，千万别停笔！看看得到的两个括号里面，是否还能继续用公式再拆一层？",
+                            en: "Step 3 (Second Layer Check): Don't stop after substituting x² back! Inspect both resulting binomials—can each one be factored one more layer?"
+                        }
+                    ],
+                    standardAnswers: [
+                        `(x+${biquadA})(x-${biquadA})(x+${biquadB})(x-${biquadB})`,
+                        `(x-${biquadA})(x+${biquadA})(x-${biquadB})(x+${biquadB})`,
+                        `(x+${biquadB})(x-${biquadB})(x+${biquadA})(x-${biquadA})`,
+                        `(x-${biquadB})(x+${biquadB})(x-${biquadA})(x+${biquadA})`
+                    ],
+                    displayAnswer: `(x + ${biquadA})(x - ${biquadA})(x + ${biquadB})(x - ${biquadB})`,
+                    diagnose: (u) => {
+                        if (u.includes('x²') || u.includes('x^2')) return { zh: "分解尚未彻底！换元分解出的 (x² - a²) 还可以继续用平方差公式拆成两个一次因式。", en: "Incomplete! Factors like (x² - a²) can be broken down further using difference of squares." };
+                        return { zh: `先将 x² 视作整体分解为 (x² - ${biquadA * biquadA})(x² - ${biquadB * biquadB})，再分别用平方差分解到底。`, en: `First factor as (x² - ${biquadA * biquadA})(x² - ${biquadB * biquadB}), then apply difference of squares to both.` };
+                    },
+                    explanationZh: `令 $t = x^2$，原式 $= (x^2 - ${biquadA * biquadA})(x^2 - ${biquadB * biquadB}) = (x + ${biquadA})(x - ${biquadA})(x + ${biquadB})(x - ${biquadB})$。`,
+                    explanationEn: `Treating $x^2$ as a single variable: $(x^2 - ${biquadA * biquadA})(x^2 - ${biquadB * biquadB}) = (x + ${biquadA})(x - ${biquadA})(x + ${biquadB})(x - ${biquadB})$.`
+                }
+            ];
+
+            // 参数化生成分组分解题（x² - y² + ax + ay = (x+y)(x-y+a)）
+            const gA = randInt(2, 7);
+            factoringPool.push({
+                level: 3,
+                categoryZh: "因式分解", categoryEn: "Factorization",
+                tagColor: "bg-teal-100 text-teal-800 border-teal-200",
+                typeZh: "分组分解法", typeEn: "Factoring by Grouping",
+                promptZh: "分解因式：", promptEn: "Factorize by grouping:",
+                mathLatex: `$$x^2 - y^2 + ${gA}x + ${gA}y$$`,
+                placeholder: "请输入答案 / Enter your answer",
+                symbols: ["x", "y", "(", ")", "+", "-"],
+                hints: [
+                    {
+                        zh: "第一步（观察项数）：式子一共有四项，既没有全体的公因式，也不是三项式。面对四项式，通常考虑如何“分组”？",
+                        en: "Step 1 (Count Terms): There are four terms with no overall GCF. How can you group these four terms into pairs so each pair factors nicely?"
+                    },
+                    {
+                        zh: "第二步（试探分组）：前两项是平方差结构，后两项有公因式。分别对这两组分解后，看看它们之间有没有出现“新的公共括号”？",
+                        en: "Step 2 (Test Grouping): Notice the first two terms form a difference of squares while the last two share a GCF. Factor each pair—do they reveal a shared binomial factor?"
+                    },
+                    {
+                        zh: "第三步（二次提取）：把两组的公因式括号整体提出来，注意第二组提完公因式后剩下的常数项不要漏掉。",
+                        en: "Step 3 (Second Extraction): Factor out the common binomial from both groups, carefully keeping the remaining constant term inside the second factor."
+                    }
+                ],
+                standardAnswers: [
+                    `(x+y)(x-y+${gA})`,
+                    `(x-y+${gA})(x+y)`,
+                    `(y+x)(x-y+${gA})`
+                ],
+                displayAnswer: `(x + y)(x - y + ${gA})`,
+                diagnose: (u) => {
+                    if (!u.includes('(x+y)') && !u.includes('(y+x)')) return { zh: "分组方向有误：前两项 (x² - y²) 分解出 (x + y)(x - y)，后两项提公因式得出 +a(x + y)，公因式是 (x + y)。", en: "Grouping hint: (x² - y²) = (x + y)(x - y) and the last two terms give +a(x + y), sharing the factor (x + y)." };
+                    return { zh: `提取公因式 (x + y) 后，另一部分应为 (x - y) 与 +${gA} 的和，即 (x - y + ${gA})。`, en: `After factoring out (x + y), combine the remaining parts to get (x - y + ${gA}).` };
+                },
+                explanationZh: `原式 $= (x^2 - y^2) + (${gA}x + ${gA}y) = (x + y)(x - y) + ${gA}(x + y) = (x + y)(x - y + ${gA})$。`,
+                explanationEn: `Grouping in pairs: $(x^2 - y^2) + ${gA}(x + y) = (x + y)(x - y) + ${gA}(x + y) = (x + y)(x - y + ${gA})$.`
+            });
+            // ==================== 二、分式 (Rational Expressions & Equations) ====================
+            const denVal = randInt(2, 8);
+            const numZero = randInt(1, 6);
+            const simpA = randInt(2, 6);
+            const eqK = randInt(2, 5);
+            const eqRoot = randInt(3, 7);
+            const diffDen = randInt(2, 5);
+            const extRoot = randInt(2, 6); // 增根位置 x = extRoot
+
+            const fractionPool = [
+                // Level 1: 基础 - 分式有意义条件
+                {
+                    level: 1,
+                    categoryZh: "分式", categoryEn: "Rational Expressions",
+                    tagColor: "bg-sky-100 text-sky-800 border-sky-200",
+                    typeZh: "分式有意义的条件", typeEn: "Domain of Rational Expression",
+                    promptZh: "求使下列分式有意义的 x 的取值范围：", promptEn: "Find the condition on x for which the expression is defined:",
+                    mathLatex: `$$\\frac{x + ${numZero}}{x - ${denVal}}$$`,
+                    placeholder: "请输入答案 / Enter your answer",
+                    symbols: ["x", "≠", "=", ">", "<", "-"],
+                    hints: [
+                        {
+                            zh: "第一步（概念辨析）：分数和分式在什么情况下会失去数学意义？这与分子有关，还是只与分母有关？",
+                            en: "Step 1 (Concept Check): When does a fraction become undefined? Does this restriction depend on the numerator or the denominator?"
+                        },
+                        {
+                            zh: "第二步（列出限制）：分母不能为零，据此写出关于分母表达式的不等关系式。",
+                            en: "Step 2 (Set Condition): Write an inequality stating that the denominator cannot equal zero."
+                        },
+                        {
+                            zh: "第三步（移项自检）：求解这个不等关系时，常数项移到右边需要注意什么符号变化？",
+                            en: "Step 3 (Transpose Check): When moving the constant term to the right side, remember to flip its sign."
+                        }
+                    ],
+                    standardAnswers: [`x≠${denVal}`, `x!=${denVal}`],
+                    displayAnswer: `x ≠ ${denVal}`,
+                    diagnose: (u) => {
+                        if (u.includes(`-${numZero}`)) return { zh: "看错位置了！分式是否有意义只取决于“分母不为 0”，分子可以为 0。", en: "Look at the denominator, not the numerator! Only the denominator is restricted from being zero." };
+                        if (u.includes(`-${denVal}`)) return { zh: `移项变号错误！x - ${denVal} ≠ 0 解得 x ≠ ${denVal}。`, en: `Sign error when transposing! Solving x - ${denVal} ≠ 0 gives x ≠ ${denVal}.` };
+                        return { zh: `令分母 x - ${denVal} ≠ 0，解得 x ≠ ${denVal}。`, en: `Setting denominator x - ${denVal} ≠ 0 yields x ≠ ${denVal}.` };
+                    },
+                    explanationZh: `分式有意义的条件是分母不为 $0$，即 $x - ${denVal} \\neq 0$，解得 $x \\neq ${denVal}$。`,
+                    explanationEn: `A rational expression is defined when its denominator is non-zero: $x - ${denVal} \\neq 0 \\Rightarrow x \\neq ${denVal}$.`
+                },
+                // Level 1: 基础 - 分式值为零的条件（含陷阱）
+                {
+                    level: 1,
+                    categoryZh: "分式", categoryEn: "Rational Expressions",
+                    tagColor: "bg-sky-100 text-sky-800 border-sky-200",
+                    typeZh: "分式值为零的条件", typeEn: "Zero of a Rational Expression",
+                    promptZh: "若下列分式的值为 0，求 x 的值：", promptEn: "Find the value of x if the rational expression equals 0:",
+                    mathLatex: `$$\\frac{x^2 - ${numZero * numZero}}{x + ${numZero}} = 0$$`,
+                    placeholder: "请输入答案 / Enter your answer",
+                    symbols: ["x", "=", "-", "0", "1", "2"],
+                    hints: [
+                        {
+                            zh: "第一步（双重条件）：分式的值为 0 必须同时满足哪两个条件？只看分子等于 0 够不够？",
+                            en: "Step 1 (Dual Conditions): What TWO conditions must hold simultaneously for a fraction to equal 0? Is setting the numerator to 0 alone enough?"
+                        },
+                        {
+                            zh: "第二步（求分子零点）：令分子等于 0，注意分子是二次式，解出来的 x 有几个值？",
+                            en: "Step 2 (Numerator Roots): Set the quadratic numerator equal to zero—how many candidate values of x do you get?"
+                        },
+                        {
+                            zh: "第三步（代入排雷）：把你算出的两个候选值分别代入分母检验，看看哪一个会让分母变成 0 从而必须舍去？",
+                            en: "Step 3 (Eliminate Trap): Substitute both candidates into the denominator—which one makes the denominator zero and must be rejected?"
+                        }
+                    ],
+                    standardAnswers: [`${numZero}`, `x=${numZero}`],
+                    displayAnswer: `${numZero}`,
+                    diagnose: (u) => {
+                        if (u.includes(`-${numZero}`)) return { zh: `掉进经典陷阱啦！当 x = -${numZero} 时，分母 x + ${numZero} 也等于 0，分式无意义，必须舍去！`, en: `Classic trap! When x = -${numZero}, the denominator also becomes 0 (undefined), so x = -${numZero} must be rejected!` };
+                        return { zh: `由分子 x² - ${numZero * numZero} = 0 得 x = ±${numZero}；又因分母 x + ${numZero} ≠ 0，故 x = ${numZero}。`, en: `Numerator gives x = ±${numZero}, but denominator x + ${numZero} ≠ 0 eliminates -${numZero}, leaving x = ${numZero}.` };
+                    },
+                    explanationZh: `分子 $x^2 - ${numZero * numZero} = 0 \\Rightarrow x = \\pm ${numZero}$；又分母 $x + ${numZero} \\neq 0 \\Rightarrow x \\neq -${numZero}$，故 $x = ${numZero}$。`,
+                    explanationEn: `Numerator gives $x = \\pm ${numZero}$, while denominator $x + ${numZero} \\neq 0$ excludes $-${numZero}$, so $x = ${numZero}$.`
+                },
+                // Level 2: 进阶 - 异分母分式加减化简
+                {
+                    level: 2,
+                    categoryZh: "分式", categoryEn: "Rational Expressions",
+                    tagColor: "bg-sky-100 text-sky-800 border-sky-200",
+                    typeZh: "异分母分式运算", typeEn: "Subtracting Rational Expressions",
+                    promptZh: "化简分式：", promptEn: "Simplify the expression:",
+                    mathLatex: `$$\\frac{x^2}{x - ${diffDen}} - \\frac{${diffDen * diffDen}}{x - ${diffDen}}$$`,
+                    placeholder: "请输入答案 / Enter your answer",
+                    symbols: ["x", "+", "-", "/", "(", ")"],
+                    hints: [
+                        {
+                            zh: "第一步（观察分母）：先看两个分式的分母，它们是同分母还是异分母？同分母分式相减的法则是怎样的？",
+                            en: "Step 1 (Check Denominators): Are the denominators already the same? Recall the rule for subtracting fractions with a common denominator."
+                        },
+                        {
+                            zh: "第二步（合并分子）：分母不变，分子相减后，观察新分子的结构——它还能不能继续因式分解？",
+                            en: "Step 2 (Combine Numerators): Keep the denominator and subtract the numerators. Look at the new numerator—can it be factorized?"
+                        },
+                        {
+                            zh: "第三步（约分至最简）：把分子分解因式后，看看分子和分母之间有没有相同的整式因式可以约去？",
+                            en: "Step 3 (Cancel Common Factor): Factor the numerator and check if any binomial factor cancels with the denominator."
+                        }
+                    ],
+                    standardAnswers: [`x+${diffDen}`],
+                    displayAnswer: `x + ${diffDen}`,
+                    diagnose: (u) => {
+                        if (u.includes(`-${diffDen}`)) return { zh: "约分后剩下的因式符号看错啦！分子分解为 (x + a)(x - a)，约去 (x - a) 后剩下的是加号。", en: "Sign error after canceling! Factoring the numerator gives (x + a)(x - a); canceling (x - a) leaves the plus factor." };
+                        return { zh: `同分母相减得 (x² - ${diffDen * diffDen})/(x - ${diffDen})，分子用平方差分解并约分后得 x + ${diffDen}。`, en: `Combining gives (x² - ${diffDen * diffDen})/(x - ${diffDen}), which factors and cancels to x + ${diffDen}.` };
+                    },
+                    explanationZh: `原式定义域为 $x \\neq ${diffDen}$。原式 $= \\frac{x^2 - ${diffDen * diffDen}}{x - ${diffDen}} = \\frac{(x + ${diffDen})(x - ${diffDen})}{x - ${diffDen}} = x + ${diffDen}$（其中 $x \\neq ${diffDen}$）。`,
+                    explanationEn: `The original expression requires $x \\neq ${diffDen}$. Combining and factoring gives $\\frac{x^2 - ${diffDen * diffDen}}{x - ${diffDen}} = \\frac{(x + ${diffDen})(x - ${diffDen})}{x - ${diffDen}} = x + ${diffDen}$, with $x \\neq ${diffDen}$.`
+                },
+                // Level 2: 进阶 - 解分式方程
+                {
+                    level: 2,
+                    categoryZh: "分式", categoryEn: "Rational Equations",
+                    tagColor: "bg-sky-100 text-sky-800 border-sky-200",
+                    typeZh: "解分式方程", typeEn: "Solving Rational Equations",
+                    promptZh: "解分式方程：", promptEn: "Solve the rational equation for x:",
+                    mathLatex: `$$\\frac{${eqK * (eqRoot - 1)}}{x - 1} = ${eqK}$$`,
+                    placeholder: "请输入答案 / Enter your answer",
+                    symbols: ["x", "=", "-", "/"],
+                    hints: [
+                        {
+                            zh: "第一步（转化思想）：解分式方程的核心策略是什么？如何把分母中的未知数去掉，变成我们熟悉的整式方程？",
+                            en: "Step 1 (Core Strategy): What is the key step to turn a rational equation into a familiar linear equation without fractions?"
+                        },
+                        {
+                            zh: "第二步（去分母细节）：方程两边同时乘以最简公分母时，右边的常数项千万别漏乘哦！",
+                            en: "Step 2 (Clear Denominators): When multiplying both sides by the LCD, make sure you also multiply the constant term on the right side!"
+                        },
+                        {
+                            zh: "第三步（必检环节）：解出整式方程的根后，代回最简公分母检验它是否使分母为零。",
+                            en: "Step 3 (Mandatory Check): Substitute your solution back into the LCD to verify it does not make any denominator zero."
+                        }
+                    ],
+                    standardAnswers: [`${eqRoot}`, `x=${eqRoot}`],
+                    displayAnswer: `x = ${eqRoot}`,
+                    diagnose: (u) => {
+                        if (u === `${eqRoot - 1}` || u === `x=${eqRoot - 1}`) return { zh: "去分母展开括号后移项变号出错，注意左边除以系数后的常数要加上 1。", en: "Transposition sign error after clearing denominators; remember to add 1 rather than subtract 1." };
+                        return { zh: `去分母得 ${eqK * (eqRoot - 1)} = ${eqK}(x - 1)，解得 x = ${eqRoot}，经检验分母不为 0。`, en: `Multiplying by (x - 1) gives ${eqK * (eqRoot - 1)} = ${eqK}(x - 1) ⇒ x = ${eqRoot}, which passes the denominator check.` };
+                    },
+                    explanationZh: `去分母得 $${eqK * (eqRoot - 1)} = ${eqK}(x - 1)$，解得 $x = ${eqRoot}$。检验：$x - 1 = ${eqRoot - 1} \\neq 0$，故 $x = ${eqRoot}$ 是原方程的解。`,
+                    explanationEn: `Clearing denominators: $${eqK * (eqRoot - 1)} = ${eqK}(x - 1) \\Rightarrow x = ${eqRoot}$. Since $x - 1 \\neq 0$, $x = ${eqRoot}$ is valid.`
+                },
+                // Level 3: 挑战 - 分式方程增根与含参求解
+                {
+                    level: 3,
+                    categoryZh: "分式", categoryEn: "Rational Equations",
+                    tagColor: "bg-sky-100 text-sky-800 border-sky-200",
+                    typeZh: "分式增根与参数求解", typeEn: "Extraneous Roots & Parameters",
+                    promptZh: "若关于 x 的分式方程有增根，求参数 m 的值：", promptEn: "If the rational equation in x has an extraneous root, find m:",
+                    mathLatex: `$$\\frac{x}{x - ${extRoot}} - 2 = \\frac{m}{x - ${extRoot}}$$`,
+                    placeholder: "请输入答案 / Enter your answer",
+                    symbols: ["m", "=", "-", "0", "1", "2"],
+                    hints: [
+                        {
+                            zh: "第一步（增根的本质）：想一想，“增根”是怎么产生的？它必须使原分式方程的哪一部分等于 0？由此能直接锁定增根 x 等于几吗？",
+                            en: "Step 1 (Meaning of Extraneous Root): What causes an extraneous root? It must make the original denominator equal to 0—which exact value of x does that lock in?"
+                        },
+                        {
+                            zh: "第二步（去分母化整式）：把分式方程两边同乘最简公分母，转化为含参数 m 的整式方程（别忘了中间的 -2 也要乘公分母！）。",
+                            en: "Step 2 (Convert to Polynomial Equation): Multiply every term—including -2—by the LCD to obtain a linear equation involving x and m."
+                        },
+                        {
+                            zh: "第三步（代入求参）：增根虽然不是原分式方程的解，但它却是去分母后所得整式方程的根！把第一步锁定的 x 值代入第二步的整式方程即可。",
+                            en: "Step 3 (Substitute): An extraneous root satisfies the cleared polynomial equation! Plug the locked x-value from Step 1 into Step 2's equation."
+                        }
+                    ],
+                    standardAnswers: [`${extRoot}`, `m=${extRoot}`],
+                    displayAnswer: `m = ${extRoot}`,
+                    diagnose: (u) => {
+                        if (u === `${-extRoot}` || u === `m=${-extRoot}`) return { zh: "符号或漏乘出错！去分母得 x - 2(x - a) = m，把增根 x = a 代入时，中间括号内刚好抵消为 0。", en: "Sign/distribution error! Clearing denominators gives x - 2(x - a) = m; plugging in x = a cancels the middle term." };
+                        return { zh: `由分母为 0 得增根为 x = ${extRoot}；去分母得 x - 2(x - ${extRoot}) = m，代入 x = ${extRoot} 得 m = ${extRoot}。`, en: `The extraneous root is x = ${extRoot}. Plugging it into the cleared equation x - 2(x - ${extRoot}) = m yields m = ${extRoot}.` };
+                    },
+                    explanationZh: `增根使分母 $x - ${extRoot} = 0$，即 $x = ${extRoot}$。去分母得 $x - 2(x - ${extRoot}) = m$，将 $x = ${extRoot}$ 代入得 $m = ${extRoot}$。`,
+                    explanationEn: `The extraneous root makes $x - ${extRoot} = 0 \\Rightarrow x = ${extRoot}$. Substituting into $x - 2(x - ${extRoot}) = m$ gives $m = ${extRoot}$.`
+                }
+            ];
+
+            // ==================== 三、二次根式 (Quadratic Radicals) ====================
+            const radCond = randInt(2, 9);
+            const radSimpK = randInt(2, 5);
+            const radBase = pick([2, 3, 5]);
+            const radAddA = randInt(2, 5), radAddB = randInt(2, 5);
+            const ratNum = pick([4, 6, 8, 10, 12]);
+            const ratDen = 2; // 保证整除简化
+            // 双重根号 \sqrt{a + 2\sqrt{b}}，取 p > q
+            const nestP = pick([3, 5, 6, 7]), nestQ = pick([1, 2]);
+            const conjN = pick([2, 3, 5, 6]);
+
+            const radicalPool = [
+                // Level 1: 基础 - 二次根式有意义条件
+                {
+                    level: 1,
+                    categoryZh: "二次根式", categoryEn: "Quadratic Radicals",
+                    tagColor: "bg-indigo-100 text-indigo-800 border-indigo-200",
+                    typeZh: "二次根式有意义条件", typeEn: "Domain of Square Root",
+                    promptZh: "求使下列二次根式在实数范围内有意义的 x 的取值范围：", promptEn: "Find the domain of x for which the radical is a real number:",
+                    mathLatex: `$$\\sqrt{x - ${radCond}}$$`,
+                    placeholder: "请输入答案 / Enter your answer",
+                    symbols: ["x", "≥", "≤", ">", "<", "-"],
+                    hints: [
+                        {
+                            zh: "第一步（概念回顾）：在实数范围内，负数有没有算术平方根？那么根号里面的“被开方数”需要满足什么范围？",
+                            en: "Step 1 (Concept Check): In the real numbers, can we take the square root of a negative number? What range must the radicand satisfy?"
+                        },
+                        {
+                            zh: "第二步（边界思考）：被开方数等于 0 时，二次根式有没有意义？不等号要不要带等号？",
+                            en: "Step 2 (Boundary Check): Is √0 defined as a real number? Should your inequality be strict or inclusive?"
+                        },
+                        {
+                            zh: "第三步（解不等式）：列出被开方数非负的不等式并求解。",
+                            en: "Step 3 (Solve): Set the expression inside the radical to be non-negative and solve for x."
+                        }
+                    ],
+                    standardAnswers: [`x≥${radCond}`, `x>=${radCond}`],
+                    displayAnswer: `x ≥ ${radCond}`,
+                    diagnose: (u) => {
+                        if (u === `x>${radCond}`) return { zh: "漏掉等号啦！√0 = 0 是有意义的，所以被开方数可以等于 0，应使用“≥”。", en: "Missing equal sign! Since √0 = 0 is defined, use '≥' rather than '>'." };
+                        return { zh: `由被开方数非负得 x - ${radCond} ≥ 0，解得 x ≥ ${radCond}。`, en: `Setting the radicand non-negative gives x - ${radCond} ≥ 0, so x ≥ ${radCond}.` };
+                    },
+                    explanationZh: `由被开方数非负得 $x - ${radCond} \\ge 0$，解得 $x \\ge ${radCond}$。`,
+                    explanationEn: `Since the radicand must be non-negative, $x - ${radCond} \\ge 0 \\Rightarrow x \\ge ${radCond}$.`
+                },
+                // Level 1: 基础 - 化简最简二次根式
+                {
+                    level: 1,
+                    categoryZh: "二次根式", categoryEn: "Quadratic Radicals",
+                    tagColor: "bg-indigo-100 text-indigo-800 border-indigo-200",
+                    typeZh: "化简最简二次根式", typeEn: "Simplifying Radicals",
+                    promptZh: "把下列二次根式化为最简二次根式：", promptEn: "Simplify the radical expression completely:",
+                    mathLatex: `$$\\sqrt{${radSimpK * radSimpK * radBase}}$$`,
+                    placeholder: "请输入答案 / Enter your answer",
+                    symbols: ["√", "2", "3", "5", "(", ")"],
+                    hints: [
+                        {
+                            zh: "第一步（因数拆解）：最简二次根式要求被开方数中不含能开得尽方的因数。试着把根号里的数拆成一个“完全平方数”与另一个整数的乘积。",
+                            en: "Step 1 (Factor Radicand): Break the number inside the square root into a product of the largest perfect square factor and another integer."
+                        },
+                        {
+                            zh: "第二步（开方规则）：把那个完全平方数移到根号外面时，它是直接抄出去，还是要先开算术平方根？",
+                            en: "Step 2 (Pulling Out): When moving the perfect square factor outside the radical, remember to take its square root!"
+                        },
+                        {
+                            zh: "第三步（最简复核）：检查最后留在根号里面的数，是否已经没有任何大于 1 的平方因数了？",
+                            en: "Step 3 (Final Check): Verify that the remaining number inside the radical has no perfect square factors other than 1."
+                        }
+                    ],
+                    standardAnswers: [`${radSimpK}√${radBase}`, `${radSimpK}*sqrt(${radBase})`, `${radSimpK}sqrt(${radBase})`],
+                    displayAnswer: `${radSimpK}√${radBase}`,
+                    diagnose: (u) => {
+                        if (u === `${radSimpK * radSimpK}√${radBase}`) return { zh: `移到根号外面时忘记开平方了！√(${radSimpK * radSimpK}) = ${radSimpK}。`, en: `Forgot to take the square root when pulling ${radSimpK * radSimpK} outside! √(${radSimpK * radSimpK}) = ${radSimpK}.` };
+                        return { zh: `将 ${radSimpK * radSimpK * radBase} 拆分为 ${radSimpK}² × ${radBase}，化简得 ${radSimpK}√${radBase}。`, en: `Rewrite ${radSimpK * radSimpK * radBase} as ${radSimpK}² × ${radBase}, simplifying to ${radSimpK}√${radBase}.` };
+                    },
+                    explanationZh: `$\\sqrt{${radSimpK * radSimpK * radBase}} = \\sqrt{${radSimpK}^2 \\times ${radBase}} = ${radSimpK}\\sqrt{${radBase}}$。`,
+                    explanationEn: `$\\sqrt{${radSimpK * radSimpK * radBase}} = \\sqrt{${radSimpK}^2 \\times ${radBase}} = ${radSimpK}\\sqrt{${radBase}}$.`
+                },
+                // Level 2: 进阶 - 二次根式加减运算
+                {
+                    level: 2,
+                    categoryZh: "二次根式", categoryEn: "Quadratic Radicals",
+                    tagColor: "bg-indigo-100 text-indigo-800 border-indigo-200",
+                    typeZh: "二次根式的加减", typeEn: "Adding Radicals",
+                    promptZh: "计算并化简：", promptEn: "Evaluate and simplify:",
+                    mathLatex: `$$\\sqrt{${radAddA * radAddA * radBase}} + \\sqrt{${radAddB * radAddB * radBase}}$$`,
+                    placeholder: "请输入答案 / Enter your answer",
+                    symbols: ["√", "+", "-", "2", "3", "5"],
+                    hints: [
+                        {
+                            zh: "第一步（警惕误区）：两个二次根式相加，能直接把根号里面的数字加起来吗？应该先对每个根式做什么操作？",
+                            en: "Step 1 (Avoid Trap): Can you add numbers directly inside separate square roots? What must you do to each radical individually first?"
+                        },
+                        {
+                            zh: "第二步（寻找同类）：把两个根式分别化为最简二次根式后，观察它们的根号部分是否相同？",
+                            en: "Step 2 (Spot Like Radicals): After simplifying each radical completely, do they share the exact same radical part?"
+                        },
+                        {
+                            zh: "第三步（合并类比）：把相同的根号部分想象成字母 x（类似 ax + bx），只合并根号外面的系数即可。",
+                            en: "Step 3 (Combine Coefficients): Treat the shared radical just like a variable x (as in ax + bx) and add the outer coefficients."
+                        }
+                    ],
+                    standardAnswers: [`${radAddA + radAddB}√${radBase}`, `${radAddA + radAddB}*sqrt(${radBase})`, `${radAddA + radAddB}sqrt(${radBase})`],
+                    displayAnswer: `${radAddA + radAddB}√${radBase}`,
+                    diagnose: (u) => {
+                        const rawSum = radAddA * radAddA * radBase + radAddB * radAddB * radBase;
+                        if (u === `√${rawSum}`) return { zh: "经典错误！√a + √b ≠ √(a + b)，不能直接把被开方数相加，必须先分别化简再合并同类二次根式。", en: "Classic mistake! √a + √b ≠ √(a + b). Simplify each radical first, then combine like radicals." };
+                        return { zh: `先分别化简为 ${radAddA}√${radBase} 和 ${radAddB}√${radBase}，合并系数得 ${radAddA + radAddB}√${radBase}。`, en: `Simplify to ${radAddA}√${radBase} + ${radAddB}√${radBase}, then add coefficients to get ${radAddA + radAddB}√${radBase}.` };
+                    },
+                    explanationZh: `原式 $= ${radAddA}\\sqrt{${radBase}} + ${radAddB}\\sqrt{${radBase}} = ${radAddA + radAddB}\\sqrt{${radBase}}$。`,
+                    explanationEn: `Simplifying each term gives $${radAddA}\\sqrt{${radBase}} + ${radAddB}\\sqrt{${radBase}} = ${radAddA + radAddB}\\sqrt{${radBase}}$.`
+                },
+                // Level 2: 进阶 - 分母有理化
+                {
+                    level: 2,
+                    categoryZh: "二次根式", categoryEn: "Quadratic Radicals",
+                    tagColor: "bg-indigo-100 text-indigo-800 border-indigo-200",
+                    typeZh: "分母有理化", typeEn: "Rationalizing Denominators",
+                    promptZh: "化简（分母有理化）：", promptEn: "Rationalize the denominator and simplify:",
+                    mathLatex: `$$\\frac{${ratNum}}{\\sqrt{${ratDen}}}$$`,
+                    placeholder: "请输入答案 / Enter your answer",
+                    symbols: ["√", "/", "2", "3", "5"],
+                    hints: [
+                        {
+                            zh: "第一步（目标定位）：最简二次根式要求“分母中不含根号”。如何利用分数的基本性质把分母里的根号消去？",
+                            en: "Step 1 (Identify Goal): A simplified radical cannot have a square root in the denominator. How can you clear it while keeping the fraction's value?"
+                        },
+                        {
+                            zh: "第二步（分子分母同乘）：分子和分母同时乘以哪一个相同的二次根式，就能使分母变成整数？",
+                            en: "Step 2 (Multiply Top & Bottom): Multiply both numerator and denominator by the same radical so the denominator becomes a rational integer."
+                        },
+                        {
+                            zh: "第三步（约分收尾）：分母变成整数后，检查一下分子的整数系数与分母能不能再约分？",
+                            en: "Step 3 (Reduce Fraction): Once the denominator is an integer, check whether it divides cleanly into the numerator's coefficient."
+                        }
+                    ],
+                    standardAnswers: [`${ratNum / ratDen}√${ratDen}`, `${ratNum / ratDen}*sqrt(${ratDen})`, `${ratNum / ratDen}sqrt(${ratDen})`],
+                    displayAnswer: `${ratNum / ratDen}√${ratDen}`,
+                    diagnose: (u) => {
+                        if (u.includes('/')) return { zh: `有理化后分母变为 ${ratDen}，可以与分子 ${ratNum} 约分，最终结果不带分母！`, en: `After rationalizing, the denominator ${ratDen} divides into ${ratNum}, leaving no fraction bar!` };
+                        return { zh: `分子分母同乘 √${ratDen} 得 (${ratNum}√${ratDen})/${ratDen} = ${ratNum / ratDen}√${ratDen}。`, en: `Multiply top and bottom by √${ratDen} to get (${ratNum}√${ratDen})/${ratDen} = ${ratNum / ratDen}√${ratDen}.` };
+                    },
+                    explanationZh: `原式 $= \\frac{${ratNum}\\sqrt{${ratDen}}}{\\sqrt{${ratDen}} \\cdot \\sqrt{${ratDen}}} = \\frac{${ratNum}\\sqrt{${ratDen}}}{${ratDen}} = ${ratNum / ratDen}\\sqrt{${ratDen}}$。`,
+                    explanationEn: `$\\frac{${ratNum}\\sqrt{${ratDen}}}{\\sqrt{${ratDen}} \\cdot \\sqrt{${ratDen}}} = \\frac{${ratNum}\\sqrt{${ratDen}}}{${ratDen}} = ${ratNum / ratDen}\\sqrt{${ratDen}}$.`
+                },
+                // Level 3: 挑战 - 双重根号化简 \sqrt{a + 2\sqrt{b}}
+                {
+                    level: 3,
+                    categoryZh: "二次根式", categoryEn: "Quadratic Radicals",
+                    tagColor: "bg-indigo-100 text-indigo-800 border-indigo-200",
+                    typeZh: "双重二次根式化简", typeEn: "Nested Radical Simplification",
+                    promptZh: "化简双重二次根式：", promptEn: "Simplify the nested radical:",
+                    mathLatex: `$$\\sqrt{${nestP + nestQ} + 2\\sqrt{${nestP * nestQ}}}$$`,
+                    placeholder: "请输入答案 / Enter your answer",
+                    symbols: ["√", "+", "-", "1", "2", "3", "5", "6", "7"],
+                    hints: [
+                        {
+                            zh: "第一步（逆向思考）：想把外层的大根号去掉，必须把大根号里面的式子配成“某个表达式的完全平方”！观察内层的 2√b，它像不像完全平方公式里的 2ab？",
+                            en: "Step 1 (Work Backwards): To remove the outer square root, the expression inside must become a perfect square! Notice 2√b—does it resemble the 2ab term in (a + b)²?"
+                        },
+                        {
+                            zh: `第二步（拆数配凑）：试着找两个正整数，使它们的“和”等于 ${nestP + nestQ}，同时它们的“乘积”刚好等于根号里面的 ${nestP * nestQ}。`,
+                            en: `Step 2 (Split & Match): Find two positive integers whose sum equals ${nestP + nestQ} and whose product equals ${nestP * nestQ}.`
+                        },
+                        {
+                            zh: "第三步（开方化简）：把这两个整数写成各自算术平方根的平方之和，配成 (√p + √q)² 后开方，注意最后检查里面有没有能继续化简的根号（如 √1 = 1）。",
+                            en: "Step 3 (Simplify Result): Rewrite the radicand as (√p + √q)² and take the square root. Simplify any integer roots like √1 = 1!"
+                        }
+                    ],
+                    standardAnswers: nestQ === 1
+                        ? [`√${nestP}+1`, `1+√${nestP}`, `√${nestP}+√1`, `√1+√${nestP}`]
+                        : [`√${nestP}+√${nestQ}`, `√${nestQ}+√${nestP}`],
+                    displayAnswer: nestQ === 1 ? `√${nestP} + 1` : `√${nestP} + √${nestQ}`,
+                    diagnose: (u) => {
+                        return {
+                            zh: `将 ${nestP + nestQ} 拆为 ${nestP} + ${nestQ}，${nestP * nestQ} 拆为 ${nestP} × ${nestQ}，大根号内配成 (√${nestP} + √${nestQ})²，开方得 ${nestQ === 1 ? `√${nestP} + 1` : `√${nestP} + √${nestQ}`}。`,
+                            en: `Split ${nestP + nestQ} = ${nestP} + ${nestQ} and ${nestP * nestQ} = ${nestP} × ${nestQ} to form (√${nestP} + √${nestQ})², simplifying to ${nestQ === 1 ? `√${nestP} + 1` : `√${nestP} + √${nestQ}`}.`
+                        };
+                    },
+                    explanationZh: `$\\sqrt{${nestP + nestQ} + 2\\sqrt{${nestP * nestQ}}} = \\sqrt{(\\sqrt{${nestP}})^2 + 2\\sqrt{${nestP}}\\sqrt{${nestQ}} + (\\sqrt{${nestQ}})^2} = \\sqrt{(\\sqrt{${nestP}} + \\sqrt{${nestQ}})^2} = ${nestQ === 1 ? `\\sqrt{${nestP}} + 1` : `\\sqrt{${nestP}} + \\sqrt{${nestQ}}`}$。`,
+                    explanationEn: `Rewriting the radicand as $(\\sqrt{${nestP}} + \\sqrt{${nestQ}})^2$ and taking the square root yields $${nestQ === 1 ? `\\sqrt{${nestP}} + 1` : `\\sqrt{${nestP}} + \\sqrt{${nestQ}}`}$.`
+                },
+                // Level 3: 挑战 - 共轭根式有理化与整体求值
+                {
+                    level: 3,
+                    categoryZh: "二次根式", categoryEn: "Quadratic Radicals",
+                    tagColor: "bg-indigo-100 text-indigo-800 border-indigo-200",
+                    typeZh: "共轭有理化与整体求值", typeEn: "Conjugates & Symmetric Evaluation",
+                    promptZh: `已知 $x = \\frac{1}{\\sqrt{${conjN + 1}} - \\sqrt{${conjN}}}$，$y = \\frac{1}{\\sqrt{${conjN + 1}} + \\sqrt{${conjN}}}$，求 $x + y$ 的值：`,
+                    promptEn: `Given $x = \\frac{1}{\\sqrt{${conjN + 1}} - \\sqrt{${conjN}}}$ and $y = \\frac{1}{\\sqrt{${conjN + 1}} + \\sqrt{${conjN}}}$, find $x + y$:`,
+                    mathLatex: `$$x + y = \\ ?$$`,
+                    placeholder: "请输入答案 / Enter your answer",
+                    symbols: ["√", "+", "-", "2", "3", "5", "6", "7"],
+                    hints: [
+                        {
+                            zh: "第一步（先化简再代入）：千万不要直接通分硬算！观察 x 和 y 的分母，它们分别是两数差与两数和，想到用哪个乘法公式来消去分母中的根号？",
+                            en: "Step 1 (Rationalize First): Don't add fractions directly! Look at the denominators (a - b) and (a + b)—which identity clears both square roots at once?"
+                        },
+                        {
+                            zh: "第二步（共轭因式相乘）：给 x 的分子分母同乘共轭根式，计算分母时你会发现 (√(n+1))² - (√n)² 等于一个非常简洁的整数！",
+                            en: "Step 2 (Multiply by Conjugate): Multiply numerator and denominator by the conjugate expression—notice how clean (√(n+1))² - (√n)² becomes!"
+                        },
+                        {
+                            zh: "第三步（对称相加）：分别写出化简后的 x 和 y，再把它们相加，看看哪一对正负根式刚好互相抵消？",
+                            en: "Step 3 (Symmetric Cancellation): Write out the simplified forms of x and y, then add them—which pair of opposite radicals cancels out?"
+                        }
+                    ],
+                    standardAnswers: [`2√${conjN + 1}`, `2*sqrt(${conjN + 1})`, `2sqrt(${conjN + 1})`],
+                    displayAnswer: `2√${conjN + 1}`,
+                    diagnose: (u) => {
+                        if (u.includes(`√${conjN}`)) return { zh: `正负 √${conjN} 在相加时已经互相抵消了，保留下来的是两倍的 √${conjN + 1}。`, en: `The +√${conjN} and -√${conjN} terms cancel out when adding x + y, leaving 2√${conjN + 1}.` };
+                        return { zh: `先分母有理化得 x = √${conjN + 1} + √${conjN}，y = √${conjN + 1} - √${conjN}，两式相加得 2√${conjN + 1}。`, en: `Rationalizing gives x = √${conjN + 1} + √${conjN} and y = √${conjN + 1} - √${conjN}, so x + y = 2√${conjN + 1}.` };
+                    },
+                    explanationZh: `分母有理化得 $x = \\sqrt{${conjN + 1}} + \\sqrt{${conjN}}$，$y = \\sqrt{${conjN + 1}} - \\sqrt{${conjN}}$，故 $x + y = 2\\sqrt{${conjN + 1}}$。`,
+                    explanationEn: `Rationalizing denominators gives $x = \\sqrt{${conjN + 1}} + \\sqrt{${conjN}}$ and $y = \\sqrt{${conjN + 1}} - \\sqrt{${conjN}}$, so $x + y = 2\\sqrt{${conjN + 1}}$.`
+                }
+            ];
+
+            return { factoringPool, fractionPool, radicalPool };
+        }
+
+        // 根据难度抽取 10 道题：严格模式不混入其它等级，专题比例固定为 4/3/3。
+        function selectQuestionsByDifficulty() {
+            const shuffle = (arr) => {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            };
+
+            const decorate = (questions) => questions.map((q, idx) => ({
+                ...q,
+                id: idx + 1,
+                unlockedHints: 0,
+                userAnswer: "",
+                isCorrect: null
+            }));
+
+            // 阶梯递增模式：前三题基础、中间四题进阶、最后三题挑战。
+            if (difficultyMode === 'progressive') {
+                const { factoringPool, fractionPool, radicalPool } = buildAllQuestionPools();
+                const pickLevels = (pool, levels) => {
+                    const used = new Set();
+                    return levels.map(level => {
+                        const candidates = shuffle(pool.filter(q => q.level === level && !used.has(q)));
+                        if (!candidates.length) throw new Error(`题库缺少足够的难度 ${level} 题目`);
+                        used.add(candidates[0]);
+                        return candidates[0];
+                    });
+                };
+                const f = pickLevels(factoringPool, [1, 2, 2, 3]);
+                const r = pickLevels(fractionPool, [1, 2, 3]);
+                const g = pickLevels(radicalPool, [1, 2, 3]);
+                return decorate([
+                    f[0], r[0], g[0],
+                    f[1], r[1], g[1], f[2],
+                    f[3], r[2], g[2]
+                ]);
+            }
+
+            const targetLevel = difficultyMode === 'foundation' ? 1
+                : difficultyMode === 'intermediate' ? 2 : 3;
+            const requirements = [
+                { key: 'factoringPool', count: 4, label: '因式分解' },
+                { key: 'fractionPool', count: 3, label: '分式' },
+                { key: 'radicalPool', count: 3, label: '二次根式' }
+            ];
+            const selected = new Map(requirements.map(item => [item.key, []]));
+            const usedSignatures = new Set();
+            const signatureOf = q => [q.categoryZh, q.typeZh, q.promptZh, q.mathLatex]
+                .map(value => String(value || '').replace(/\s+/g, '').toLowerCase())
+                .join('|');
+
+            // 每轮重新生成参数，扩大同一难度的题目实例池；只抽取 level === targetLevel 的题。
+            // 这样即使某一专题的模板数量少于该专题所需题数，也能用不同参数生成同等级新题，绝不回退到其它难度。
+            let attempts = 0;
+            const maxAttempts = 240;
+            while (requirements.some(item => selected.get(item.key).length < item.count) && attempts < maxAttempts) {
+                const pools = buildAllQuestionPools();
+                for (const item of requirements) {
+                    const chosen = selected.get(item.key);
+                    if (chosen.length >= item.count) continue;
+                    const candidates = shuffle(pools[item.key].filter(q =>
+                        q.level === targetLevel && !usedSignatures.has(signatureOf(q))
+                    ));
+                    if (!candidates.length) continue;
+                    const q = candidates[0];
+                    usedSignatures.add(signatureOf(q));
+                    chosen.push(q);
+                }
+                attempts++;
+            }
+
+            const missing = requirements.filter(item => selected.get(item.key).length < item.count);
+            if (missing.length) {
+                const detail = missing.map(item => `${item.label} ${selected.get(item.key).length}/${item.count}`).join('、');
+                throw new Error(`当前难度题库实例不足，未能严格组成 10 题：${detail}。请稍后重新生成。`);
+            }
+
+            const rawSelected = requirements.flatMap(item => shuffle(selected.get(item.key)));
+            // 二次校验：任何题目等级不符合当前模式都不允许进入答题页面。
+            if (rawSelected.length !== 10 || rawSelected.some(q => q.level !== targetLevel)) {
+                throw new Error('难度筛选校验失败：题目等级不一致。');
+            }
+            return decorate(rawSelected);
+        }
+
+        // ============================================================================
+        // 3. 页面渲染与苏格拉底渐进提示交互
+        // ============================================================================
+        function generateNewQuiz(force = false) {
+            if (!force && hasUnsubmittedWork() && !window.confirm('开始新题将清空本组答案和提示记录，确定继续吗？ / Start a new set and clear current work?')) return;
+            stopTeacherVoice();
+            isSubmitted = false;
+            totalHintsUsed = 0;
+            currentQuestions = selectQuestionsByDifficulty();
+            if (currentQuestions.length !== 10 || currentQuestions.some(q => !q)) {
+                console.error('题库未能生成完整的 10 道题。');
+                showToast('题库生成异常，请重新点击“换一批新题”。 / Could not generate 10 questions. Please retry.');
+                return;
+            }
+
+            document.getElementById('resultSummaryCard').classList.add('hidden');
+            const submitBtn = document.getElementById('submitAllBtn');
+            submitBtn.disabled = false;
+            submitBtn.textContent = "📝 提交全部答案 / Submit All";
+            submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+            const retryBtn = document.getElementById('retryWrongBtn');
+            if (retryBtn) retryBtn.classList.add('hidden');
+
+            renderAllQuestions();
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderAllQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            currentQuestions.forEach((q, index) => {
+                const card = document.createElement('article');
+                card.id = `question-card-${index}`;
+                card.className = "bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 transition-all duration-300";
+
+                const lvlBadge = LEVEL_BADGE[q.level] || LEVEL_BADGE[1];
+
+                const symbolBtnsHtml = q.symbols.map(sym => `
+                    <button type="button" onclick="insertSymbol(${index}, '${sym}')"
+                        class="px-2.5 py-1 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 font-mono text-sm rounded-lg border border-slate-200 transition cursor-pointer">
+                        ${sym}
+                    </button>
+                `).join('');
+
+                card.innerHTML = `
+                    <!-- 题号、模块标签与难度徽章 -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-700 text-white font-bold flex items-center justify-center text-sm shadow-sm">
+                                ${q.id}
+                            </span>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${q.tagColor}">
+                                <span class="bi-zh">${q.categoryZh} · ${q.typeZh}</span>
+                                <span class="bi-zh mx-1 opacity-40">|</span>
+                                <span class="bi-en">${q.categoryEn} · ${q.typeEn}</span>
+                            </span>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${lvlBadge.cls}">
+                                <span class="bi-zh">${lvlBadge.zh}</span>
+                                <span class="bi-zh mx-0.5 opacity-40">/</span>
+                                <span class="bi-en">${lvlBadge.en}</span>
+                            </span>
+                        </div>
+
+                        <!-- 苏格拉底反问式逐步引导按钮 -->
+                        <button type="button" id="hint-btn-${index}" onclick="unlockNextHint(${index})"
+                            class="flex items-center gap-1.5 px-3.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs md:text-sm font-semibold transition cursor-pointer">
+                            <span>💡 老师提示 / Ask Hint (0/${q.hints.length})</span>
+                        </button>
+                    </div>
+
+                    <!-- 双语题干与数学公式 -->
+                    <div class="my-4 p-4 bg-slate-50/90 rounded-xl border border-slate-100 text-slate-800 overflow-x-auto math-content">
+                        <div class="mb-2">
+                            <p class="bi-zh font-medium text-base text-slate-800">${q.promptZh}</p>
+                            <p class="bi-en text-sm text-slate-600 italic">${q.promptEn}</p>
+                        </div>
+                        <div class="text-lg md:text-xl text-slate-900 pt-1">
+                            ${q.mathLatex}
+                        </div>
+                    </div>
+
+                    <!-- 苏格拉底提示容器 -->
+                    <div id="hints-box-${index}" class="hidden mb-4 space-y-2.5"></div>
+
+                    <!-- 作答输入区 -->
+                    <div class="mt-4">
+                        <div class="relative flex-grow">
+                            <input type="text" id="input-${index}"
+                                oninput="handleAnswerInput(${index}, this.value)"
+                                onkeydown="handleAnswerKeydown(event, ${index})"
+                                aria-label="第 ${index + 1} 题答案 / Answer to question ${index + 1}"
+                                placeholder="${displayLang === 'en' ? 'Enter your answer here…' : '请在此输入你的答案…'}"
+                                autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none text-base font-mono transition bg-white" />
+                        </div>
+                        <!-- 数学符号快捷输入栏 -->
+                        <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                            <span class="text-xs text-slate-400 mr-1">符号 / Symbols：</span>
+                            ${symbolBtnsHtml}
+                        </div>
+                    </div>
+
+                    <!-- 批改结果与错因诊断反馈区 -->
+                    <div id="feedback-box-${index}" class="hidden mt-4 rounded-xl p-4 border"></div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            applyDisplayLangVisibility();
+
+            if (window.renderMathInElement) {
+                renderMathInElement(container, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: false },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // 逐步解锁下一条苏格拉底反问提示
+        function unlockNextHint(qIndex) {
+            const q = currentQuestions[qIndex];
+            if (q.unlockedHints >= q.hints.length) {
+                speakTeacherHint(q.hints[q.hints.length - 1], qIndex, q.hints.length - 1);
+                return;
+            }
+
+            const stepIndex = q.unlockedHints;
+            const hintObj = q.hints[stepIndex];
+            q.unlockedHints += 1;
+            totalHintsUsed += 1;
+            updateProgress();
+
+            const btn = document.getElementById(`hint-btn-${qIndex}`);
+            if (q.unlockedHints < q.hints.length) {
+                btn.innerHTML = `<span>💡 下一步思考 / Next Hint (${q.unlockedHints}/${q.hints.length})</span>`;
+            } else {
+                btn.innerHTML = `<span>✨ 三步引导已全部展开 / All Hints (${q.hints.length}/${q.hints.length})</span>`;
+                btn.classList.remove('bg-amber-50', 'text-amber-800', 'border-amber-300');
+                btn.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-300');
+            }
+
+            const hintsBox = document.getElementById(`hints-box-${qIndex}`);
+            hintsBox.classList.remove('hidden');
+
+            const stepColors = [
+                "bg-amber-50/90 border-amber-200 text-amber-950",
+                "bg-sky-50/90 border-sky-200 text-sky-950",
+                "bg-emerald-50/90 border-emerald-200 text-emerald-950"
+            ];
+
+            const hintItem = document.createElement('div');
+            hintItem.className = `hint-enter p-3.5 rounded-xl border text-sm leading-relaxed flex items-start justify-between gap-3 ${stepColors[stepIndex % 3]}`;
+            hintItem.innerHTML = `
+                <div class="flex items-start gap-2.5">
+                    <span class="font-bold px-2 py-0.5 rounded bg-white/90 text-xs shadow-2xs shrink-0 mt-0.5">
+                        思考 ${stepIndex + 1} / Step ${stepIndex + 1}
+                    </span>
+                    <div class="space-y-1">
+                        ${renderBiBlock(hintObj.zh, hintObj.en, "text-xs opacity-85")}
+                    </div>
+                </div>
+                <button type="button" id="replay-hint-${qIndex}-${stepIndex}"
+                    title="朗读此提示 / Listen to Hint"
+                    class="shrink-0 flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-slate-100 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 shadow-2xs transition cursor-pointer">
+                    <span>🔊 朗读</span>
+                    <span id="speak-wave-${qIndex}-${stepIndex}" class="speak-wave hidden ml-1">
+                        <span class="speaking-bar"></span>
+                        <span class="speaking-bar"></span>
+                        <span class="speaking-bar"></span>
+                    </span>
+                </button>
+            `;
+            hintsBox.appendChild(hintItem);
+
+            document.getElementById(`replay-hint-${qIndex}-${stepIndex}`).onclick = () => {
+                speakTeacherHint(hintObj, qIndex, stepIndex);
+            };
+
+            speakTeacherHint(hintObj, qIndex, stepIndex);
+        }
+
+        function insertSymbol(qIndex, sym) {
+            if (isSubmitted) return;
+            const input = document.getElementById(`input-${qIndex}`);
+            const start = input.selectionStart || input.value.length;
+            const end = input.selectionEnd || input.value.length;
+            const val = input.value;
+            input.value = val.substring(0, start) + sym + val.substring(end);
+            input.focus();
+            input.setSelectionRange(start + sym.length, start + sym.length);
+            handleAnswerInput(qIndex, input.value);
+        }
+
+        function handleAnswerInput(qIndex, val) {
+            if (isSubmitted || !currentQuestions[qIndex]) return;
+            currentQuestions[qIndex].userAnswer = val;
+            updateProgress();
+        }
+
+        function handleAnswerKeydown(event, qIndex) {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            const next = document.getElementById(`input-${qIndex + 1}`);
+            if (next && !next.disabled) next.focus();
+            else document.getElementById('submitAllBtn').focus();
+        }
+
+        function updateProgress() {
+            const total = currentQuestions.length || 10;
+            const answeredCount = currentQuestions.filter(q => (q.userAnswer || '').trim().length > 0).length;
+            document.getElementById('hintCounterText').textContent = `提示 / Hints: ${totalHintsUsed}`;
+            document.getElementById('progressText').textContent = `进度 / Progress: ${answeredCount}/${total}`;
+            document.getElementById('progressBar').style.width = `${(answeredCount / total) * 100}%`;
+        }
+
+        // ============================================================================
+        // 4. 代数答案标准化等价比对与智能错因诊断
+        // ============================================================================
+        function normalizeMathString(str) {
+            if (!str) return '';
+            return String(str).trim()
+                .replace(/[\s\u00a0]+/g, '')
+                .replace(/（/g, '(').replace(/）/g, ')')
+                .replace(/［/g, '[').replace(/］/g, ']')
+                .replace(/＋/g, '+').replace(/[－−–]/g, '-')
+                .replace(/＝/g, '=').replace(/！=/g, '≠').replace(/!=/g, '≠')
+                .replace(/>=/g, '≥').replace(/<=/g, '≤')
+                .replace(/[×·]/g, '*')
+                .replace(/\^2/g, '²').replace(/\^3/g, '³')
+                .replace(/\u221a/g, '√')
+                .toLowerCase();
+        }
+
+        // 只解析整数系数、变量 x/y、括号、乘法和非负整数次幂；不使用 eval。
+        function parsePolynomial(source) {
+            const s = normalizeMathString(source).replace(/²/g, '^2').replace(/³/g, '^3');
+            if (!s || /[^0-9xy()+*^\-]/i.test(s)) return null;
+            const tokens = s.match(/\d+|[xy]|[()+*^\-]/g) || [];
+            if (tokens.join('') !== s) return null;
+            let pos = 0;
+            const constant = n => new Map([['0,0', Number(n)]]);
+            const variable = name => new Map([[(name === 'x' ? '1,0' : '0,1'), 1]]);
+            const add = (a, b, sign = 1) => {
+                const result = new Map(a);
+                for (const [key, value] of b) {
+                    const next = (result.get(key) || 0) + sign * value;
+                    if (next === 0) result.delete(key); else result.set(key, next);
+                }
+                return result;
+            };
+            const multiply = (a, b) => {
+                const result = new Map();
+                for (const [ka, va] of a) for (const [kb, vb] of b) {
+                    const [ax, ay] = ka.split(',').map(Number);
+                    const [bx, by] = kb.split(',').map(Number);
+                    const key = `${ax + bx},${ay + by}`;
+                    result.set(key, (result.get(key) || 0) + va * vb);
+                }
+                return new Map([...result].filter(([, v]) => v !== 0));
+            };
+            const startsFactor = token => token !== undefined && (token === '(' || token === 'x' || token === 'y' || /^\d+$/.test(token));
+            function parseExpression() {
+                let value = parseTerm();
+                while (tokens[pos] === '+' || tokens[pos] === '-') {
+                    const op = tokens[pos++];
+                    value = add(value, parseTerm(), op === '+' ? 1 : -1);
+                }
+                return value;
+            }
+            function parseTerm() {
+                let value = parsePower();
+                while (tokens[pos] === '*' || startsFactor(tokens[pos])) {
+                    if (tokens[pos] === '*') pos++;
+                    value = multiply(value, parsePower());
+                }
+                return value;
+            }
+            function parsePower() {
+                let value = parseUnary();
+                if (tokens[pos] === '^') {
+                    pos++;
+                    const expToken = tokens[pos++];
+                    if (!/^\d+$/.test(expToken || '') || Number(expToken) > 6) throw new Error('Unsupported exponent');
+                    const exp = Number(expToken);
+                    let result = constant(1);
+                    for (let i = 0; i < exp; i++) result = multiply(result, value);
+                    value = result;
+                }
+                return value;
+            }
+            function parseUnary() {
+                if (tokens[pos] === '+') { pos++; return parseUnary(); }
+                if (tokens[pos] === '-') { pos++; return new Map([...parseUnary()].map(([k, v]) => [k, -v])); }
+                return parseAtom();
+            }
+            function parseAtom() {
+                const token = tokens[pos++];
+                if (token === '(') {
+                    const value = parseExpression();
+                    if (tokens[pos++] !== ')') throw new Error('Missing closing parenthesis');
+                    return value;
+                }
+                if (token === 'x' || token === 'y') return variable(token);
+                if (/^\d+$/.test(token || '')) return constant(Number(token));
+                throw new Error('Invalid expression');
+            }
+            try {
+                const result = parseExpression();
+                if (pos !== tokens.length) return null;
+                return result;
+            } catch (_) { return null; }
+        }
+
+        function samePolynomial(a, b) {
+            const pa = parsePolynomial(a), pb = parsePolynomial(b);
+            if (!pa || !pb || pa.size !== pb.size) return false;
+            for (const [key, value] of pa) if (pb.get(key) !== value) return false;
+            return true;
+        }
+
+        function canonicalRadicalSum(source) {
+            let s = normalizeMathString(source).replace(/\*?sqrt\(/g, '√(').replace(/sqrt/g, '√').replace(/\*/g, '');
+            s = s.replace(/√(\d+)/g, '√($1)');
+            if (!s || /[^0-9+\-√()]/.test(s)) return null;
+            const parts = s.match(/[+-]?[^+-]+/g);
+            if (!parts) return null;
+            const values = new Map();
+            for (const part of parts) {
+                const sign = part.startsWith('-') ? -1 : 1;
+                const body = part.replace(/^[+-]/, '');
+                const radicalMatch = body.match(/^(\d*)√\((\d+)\)$/);
+                let key, coeff;
+                if (radicalMatch) {
+                    const multiplier = radicalMatch[1] ? Number(radicalMatch[1]) : 1;
+                    const n = Number(radicalMatch[2]);
+                    if (n < 1 || n > 1000000) return null;
+                    let squareFactor = 1, squareFree = n;
+                    for (let d = Math.floor(Math.sqrt(n)); d >= 2; d--) {
+                        if (n % (d * d) === 0) { squareFactor = d; squareFree = n / (d * d); break; }
+                    }
+                    if (squareFree === 1) { key = 'constant'; coeff = multiplier * squareFactor; }
+                    else { key = `sqrt:${squareFree}`; coeff = multiplier * squareFactor; }
+                } else if (/^\d+$/.test(body)) {
+                    key = 'constant'; coeff = Number(body);
+                } else return null;
+                values.set(key, (values.get(key) || 0) + sign * coeff);
+            }
+            return [...values].filter(([, v]) => v !== 0).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}:${v}`).join('|') || '0';
+        }
+
+        function checkAnswerEquivalence(userRaw, question) {
+            const normUser = normalizeMathString(userRaw);
+            if (!normUser || !question) return false;
+            const standards = Array.isArray(question.standardAnswers) ? question.standardAnswers : [];
+            if (standards.some(ans => normalizeMathString(ans) === normUser)) return true;
+
+            // 因式分解：允许因式顺序、展开写法变化，但必须保留括号形式以体现已分解。
+            if (question.categoryZh === '因式分解') {
+                const hasFactorForm = /\([^()]+\)/.test(normUser) || normUser.includes('*');
+                return hasFactorForm && samePolynomial(userRaw, question.displayAnswer);
+            }
+            // 同分母分式化简：比较化简后的整式，允许项的顺序不同。
+            if (question.typeZh === '异分母分式运算') {
+                return samePolynomial(userRaw, question.displayAnswer);
+            }
+            // 根式：允许 sqrt(n)、√n、√(n) 以及先化简再合并同类根式。
+            if (question.categoryZh === '二次根式') {
+                const userKey = canonicalRadicalSum(userRaw);
+                if (userKey === null) return false;
+                return standards.some(ans => canonicalRadicalSum(ans) === userKey)
+                    || canonicalRadicalSum(question.displayAnswer) === userKey;
+            }
+            return false;
+        }
+
+        function submitAllAnswers() {
+            if (isSubmitted) return;
+            stopTeacherVoice();
+
+            isSubmitted = true;
+            let correctCount = 0;
+
+            currentQuestions.forEach((q, idx) => {
+                const inputEl = document.getElementById(`input-${idx}`);
+                const cardEl = document.getElementById(`question-card-${idx}`);
+                const feedbackEl = document.getElementById(`feedback-box-${idx}`);
+
+                inputEl.disabled = true;
+                const userRaw = q.userAnswer.trim();
+                const isCorrect = checkAnswerEquivalence(userRaw, q);
+                q.isCorrect = isCorrect;
+
+                feedbackEl.classList.remove('hidden');
+
+                if (isCorrect) {
+                    correctCount++;
+                    cardEl.classList.remove('border-slate-200');
+                    cardEl.classList.add('border-emerald-400', 'bg-emerald-50/20');
+                    inputEl.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900', 'font-bold');
+
+                    const praise = ENCOURAGEMENTS[idx % ENCOURAGEMENTS.length];
+                    feedbackEl.className = "mt-4 rounded-xl p-4 border bg-emerald-50 border-emerald-200 text-emerald-900 text-sm space-y-2";
+                    feedbackEl.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-bold text-emerald-700 text-base">✅ 回答正确！ / Correct!</span>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-700 math-content">
+                                Answer: $${q.displayAnswer}$
+                            </span>
+                        </div>
+                        <div class="text-emerald-800">
+                            ${renderBiBlock(praise.zh, praise.en, "text-xs text-emerald-700 mt-0.5")}
+                        </div>
+                        <div class="pt-2 border-t border-emerald-200/60 text-xs text-emerald-900/90 math-content space-y-1">
+                            ${renderBiBlock(`<strong>解析：</strong>${q.explanationZh}`, `<strong>Solution:</strong> ${q.explanationEn}`, "text-xs text-emerald-800/80")}
+                        </div>
+                    `;
+                } else {
+                    cardEl.classList.remove('border-slate-200');
+                    cardEl.classList.add('border-rose-400', 'bg-rose-50/20');
+                    inputEl.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-900');
+
+                    const normUser = normalizeMathString(userRaw);
+                    const diag = !normUser
+                        ? {
+                            zh: "你还没有填写这道题的答案哦，建议先结合上面的三步苏格拉底引导自己动笔推导一遍！",
+                            en: "No answer entered yet. Try working through the three Socratic hints above on scratch paper!"
+                        }
+                        : q.diagnose(normUser);
+
+                    feedbackEl.className = "mt-4 rounded-xl p-4 border bg-rose-50 border-rose-200 text-rose-950 text-sm space-y-2.5";
+                    feedbackEl.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-bold text-rose-700 text-base">❌ 回答有误 / Needs Review</span>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-700 math-content">
+                                正确答案 / Correct Answer: $${q.displayAnswer}$
+                            </span>
+                        </div>
+                        <div class="p-3 bg-white/90 rounded-lg border border-rose-200/80 text-rose-900 space-y-1">
+                            <div class="font-bold text-rose-700 text-xs">🔍 老师错因诊断 / Error Diagnosis：</div>
+                            ${renderBiBlock(diag.zh, diag.en, "text-xs text-rose-800/90 mt-0.5")}
+                        </div>
+                        <div class="text-slate-700 text-xs leading-relaxed math-content space-y-1">
+                            <div class="font-semibold text-slate-900">📖 完整分步解析 / Step-by-Step Solution：</div>
+                            ${renderBiBlock(q.explanationZh, q.explanationEn, "text-xs text-slate-600")}
+                        </div>
+                    `;
+                }
+
+                if (window.renderMathInElement) {
+                    renderMathInElement(feedbackEl, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: false },
+                            { left: '$', right: '$', display: false }
+                        ],
+                        throwOnError: false
+                    });
+                }
+            });
+
+            // 顶部成绩单与星级评价
+            const totalQuestions = currentQuestions.length || 10;
+            const score = Math.round((correctCount / totalQuestions) * 100);
+            const summaryCard = document.getElementById('resultSummaryCard');
+            summaryCard.classList.remove('hidden');
+            document.getElementById('scoreHeadline').textContent = `得分 / Score：${score} / 100（答对 ${correctCount} / ${totalQuestions} 题）`;
+
+            const stars = score === 100 ? "⭐⭐⭐⭐⭐" : score >= 80 ? "⭐⭐⭐⭐" : score >= 60 ? "⭐⭐⭐" : "⭐⭐";
+            document.getElementById('starRatingBadge').textContent = stars;
+
+            let commentObj = { zh: "", en: "" };
+            if (score === 100) {
+                commentObj = {
+                    zh: "满分通关！太令人骄傲了！你对初二因式分解、分式和二次根式的核心概念与高阶技巧掌握得非常透彻！",
+                    en: "Perfect 100! Outstanding mastery of Grade 8 factorization, rational expressions, and radicals!"
+                };
+            } else if (score >= 80) {
+                commentObj = {
+                    zh: "成绩非常优秀！大部分基础与进阶综合题都稳稳拿下了，重点复盘一下个别错题的符号或化简细节就能冲刺满分！",
+                    en: "Great job! You mastered most problems—review the sign and simplification details on missed questions to reach 100%."
+                };
+            } else if (score >= 60) {
+                commentObj = {
+                    zh: "已经及格啦！基础框架已经搭建起来了，建议仔细阅读红色错题的“错因诊断”，特别是分解彻底性与分式增根检验。",
+                    en: "Good effort! Read the Error Diagnosis on the red cards carefully, especially factoring completeness and extraneous roots."
+                };
+            } else {
+                commentObj = {
+                    zh: "别灰心，代数学习重在思路拆解！建议先切换到“基础巩固”或“阶梯递增”模式，多利用“老师提示”的苏格拉底引导一步步思考！",
+                    en: "Don't give up! Switch to Foundation or Progressive mode and use the Socratic hints step by step to build intuition."
+                };
+            }
+
+            document.getElementById('teacherOverallComment').innerHTML = renderBiBlock(
+                commentObj.zh,
+                commentObj.en,
+                "text-xs text-slate-500"
+            );
+
+            const jumpBtn = document.getElementById('jumpWrongBtn');
+            if (correctCount < totalQuestions) jumpBtn.classList.remove('hidden');
+            else jumpBtn.classList.add('hidden');
+            const retryBtn = document.getElementById('retryWrongBtn');
+            if (retryBtn) retryBtn.classList.toggle('hidden', correctCount === totalQuestions);
+
+            const submitBtn = document.getElementById('submitAllBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = "✔ 已批改完成 / Graded";
+            submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
+
+            if (isVoiceEnabled) {
+                speakTeacherHint({
+                    zh: `批改完成！你本次得分${score}分，答对了${correctCount}道题，共${totalQuestions}道题。${commentObj.zh}`,
+                    en: `Grading complete! You scored ${score} out of 100, getting ${correctCount} out of ${totalQuestions} questions right. ${commentObj.en}`
+                }, 0, 0);
+            }
+
+            summaryCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function retryWrongQuestions() {
+            if (!isSubmitted) return;
+            const wrong = currentQuestions.filter(q => q.isCorrect === false);
+            if (!wrong.length) return;
+            stopTeacherVoice();
+            currentQuestions = wrong.map((q, idx) => ({
+                ...q,
+                id: idx + 1,
+                originalQuestionId: q.originalQuestionId || q.id,
+                unlockedHints: 0,
+                userAnswer: '',
+                isCorrect: null
+            }));
+            totalHintsUsed = 0;
+            isSubmitted = false;
+            document.getElementById('resultSummaryCard').classList.add('hidden');
+            const submitBtn = document.getElementById('submitAllBtn');
+            submitBtn.disabled = false;
+            submitBtn.textContent = '📝 提交错题答案 / Submit Retry';
+            submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+            renderAllQuestions();
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function scrollToFirstWrong() {
+            const firstWrongIdx = currentQuestions.findIndex(q => q.isCorrect === false);
+            if (firstWrongIdx !== -1) {
+                const el = document.getElementById(`question-card-${firstWrongIdx}`);
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        window.addEventListener('pagehide', stopTeacherVoice);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopTeacherVoice();
+        });
+
+        window.onload = function () {
+            checkSpeechSupport();
+            updateVoiceBtnUI();
+            updateModeBanner();
+            generateNewQuiz(true);
+            if (!window.renderMathInElement) {
+                showToast('数学公式渲染库未能加载，建议联网后刷新页面以获得完整公式排版。 / Math rendering library unavailable; reconnect and refresh for formatted equations.');
+            }
+        };
+    </script>
+</body>
+</html>
